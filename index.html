@@ -141,6 +141,30 @@ details.menu summary::-webkit-details-marker{display:none}
 .exp-seg button.on{background:var(--gold);color:#fff}
 .exp-cks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 10px}
 .exp-foot{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.exp-mine{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 14px;font-size:13px}
+.exp-mine-l{color:var(--muted)}
+#expMine{display:contents}
+.exp-chip{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:999px;background:var(--field);overflow:hidden}
+.exp-chip button{background:none;border:0;padding:4px 10px;font-size:12.5px;color:var(--ink)}
+.exp-chip .del{padding:4px 8px 4px 2px;color:var(--muted)}
+.exp-chip .del:hover{color:#b3261e}
+.exp-chip.on{border-color:var(--gold);background:var(--gold-soft)}
+.exp-add{background:none;border:1px dashed var(--line2);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--gold-deep)}
+.exp-add:hover{border-color:var(--gold)}
+.exp-addf{display:flex;gap:6px;flex:1 1 100%}
+.exp-addf input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;background:var(--field);font-size:13.5px}
+/* Prévia ao vivo: só no computador */
+.exp-prev{display:none}
+@media (min-width:1100px){
+  .modal-box.exp-box{max-width:1140px}
+  .exp-body{display:grid;grid-template-columns:minmax(0,1fr) 362px;gap:20px;align-items:start}
+  .exp-prev{display:block;position:sticky;top:0}
+  .exp-prev-t{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold-deep);font-weight:700;margin-bottom:6px}
+  .exp-prev-t small{display:block;text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .exp-page{width:362px;height:512px;overflow:hidden;border:1px solid var(--line2);border-radius:4px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .exp-page iframe{width:794px;height:1123px;border:0;transform:scale(.4559);transform-origin:0 0;pointer-events:none;background:#fff}
+  .exp-prev-n{display:block;color:var(--muted);font-size:11.5px;margin-top:6px}
+}
 .exp-foot .sp{flex:1}
 @media (max-width:640px){.exp-presets{grid-template-columns:1fr 1fr}.exp-grid{grid-template-columns:1fr}.exp-cks{grid-template-columns:1fr 1fr}.exp-row{flex-wrap:wrap}}
 .modal-box .later{background:none;border:0;color:var(--muted);padding:6px 0 0;width:100%;text-align:center}
@@ -655,7 +679,12 @@ body.bible-open .panel{display:none}
   <div class="modal-box exp-box" role="dialog" aria-labelledby="expTitle">
     <div class="exp-top"><h2 id="expTitle">Configurar exportação</h2><button class="exp-x" id="expClose" title="Fechar">✕</button></div>
     <p>Vale para o <b>Word</b> e o <b>PDF</b> de todos os esboços. Papel A4. <span class="exp-custom" id="expCustom" hidden>· Modelo: <b>personalizado</b></span></p>
+    <div class="exp-body"><div class="exp-main">
     <div class="exp-presets" id="expPresets"></div>
+    <div class="exp-mine"><span class="exp-mine-l">Meus modelos:</span><span id="expMine"></span>
+      <button type="button" class="exp-add" id="expAdd">＋ Salvar como modelo</button>
+      <form class="exp-addf" id="expAddForm" hidden><input id="expAddName" maxlength="40" placeholder="Nome do modelo (ex.: Culto de domingo)"><button class="btn primary">Salvar</button><button type="button" class="btn" id="expAddCancel">Cancelar</button></form>
+    </div>
     <div class="exp-grid">
       <fieldset><legend>Texto</legend>
         <label>Tamanho da letra <select data-x="fs"></select></label>
@@ -666,6 +695,7 @@ body.bible-open .panel{display:none}
       <fieldset><legend>Página</legend>
         <div class="exp-row"><span>Margens</span><div class="exp-seg" data-x="margin"></div></div>
         <label class="xck"><input type="checkbox" data-x="pageNum"> Número de página no rodapé</label>
+        <label class="xck"><input type="checkbox" data-x="runHead"> Título e data no topo das páginas seguintes</label>
         <div class="exp-row"><span>Cores</span><div class="exp-seg" data-x="color"></div></div>
       </fieldset>
       <fieldset class="exp-inc"><legend>O que incluir</legend>
@@ -681,6 +711,9 @@ body.bible-open .panel{display:none}
         </div>
         <div class="exp-row"><span>Versículos</span><div class="exp-seg" data-x="verses"></div></div>
       </fieldset>
+    </div>
+    </div>
+    <aside class="exp-prev"><div class="exp-prev-t">Prévia da 1ª página <small id="expPrevDoc"></small></div><div class="exp-page" id="expPage"><iframe id="expFrame" title="Prévia da exportação" tabindex="-1"></iframe></div><small class="exp-prev-n">Mostra o PDF; o Word sai muito parecido.</small></aside>
     </div>
     <div class="exp-foot">
       <button class="btn" id="expReset">Restaurar padrão</button>
@@ -1067,7 +1100,7 @@ function cleanDoc(d){
 }
 /* ================= Configuração de exportação (Word e PDF) =================
    Uma configuração só, para todos os esboços. Fica em state.view.exp (vai junto para o Drive). Papel: sempre A4. */
-const EXP_DEF={preset:'compacto',fs:11,sp:'compacto',title:'grande',margin:'normal',font:'tema',color:'cor',pageNum:true,
+const EXP_DEF={preset:'compacto',fs:11,sp:'compacto',title:'grande',margin:'normal',font:'tema',color:'cor',pageNum:true,runHead:false,
   meta:{serie:true,data:true,local:true,base:true},ideia:true,sub:true,notes:true,tasks:false,verses:'full'};
 const EXP_PRESETS={
   compacto:{nome:'Compacto',desc:'Letra 11, pouco espaço. O padrão.',cfg:{}},
@@ -1078,26 +1111,37 @@ const EXP_PRESETS={
 const EXP_OPTS={fs:[10,11,12,13,14,15,16],sp:['compacto','normal','amplo'],title:['medio','grande','enorme'],margin:['estreita','normal','larga'],
   font:['tema','serif','sans'],color:['cor','cinza','pb'],verses:['full','ref']};
 const expPresetCfg=k=>{ const p=EXP_PRESETS[k]; return JSON.parse(JSON.stringify({...EXP_DEF,...p.cfg,preset:k,meta:{...EXP_DEF.meta,...(p.cfg.meta||{})}})); };
-function cleanExp(e){
+function cleanExp(e){ const o=cleanExpRaw(e); o.preset=expWhichPreset(o); return o; }
+function cleanExpRaw(e){
   e=e&&typeof e==='object'?e:{}; const o=expPresetCfg('compacto');
   for(const k of Object.keys(EXP_OPTS))if(EXP_OPTS[k].includes(k==='fs'?+e[k]:e[k]))o[k]=k==='fs'?+e[k]:e[k];
-  for(const k of ['pageNum','ideia','sub','notes','tasks'])if(typeof e[k]==='boolean')o[k]=e[k];
+  for(const k of ['pageNum','runHead','ideia','sub','notes','tasks'])if(typeof e[k]==='boolean')o[k]=e[k];
   if(e.meta&&typeof e.meta==='object')for(const k of Object.keys(o.meta))if(typeof e.meta[k]==='boolean')o.meta[k]=e.meta[k];
-  o.preset=expWhichPreset(o); return o;
+  return o;
 }
-function expWhichPreset(c){ const sig=x=>JSON.stringify({...x,preset:0}); return Object.keys(EXP_PRESETS).find(k=>sig(expPresetCfg(k))===sig(c))||'personalizado'; }
+function expWhichPreset(c){ const sig=x=>JSON.stringify({...x,preset:0,meta:{...x.meta}});
+  const b=Object.keys(EXP_PRESETS).find(k=>sig(expPresetCfg(k))===sig(c)); if(b)return b;
+  const u=(state&&state.view&&state.view.expUser||[]).find(m=>sig(cleanExpRaw(m.cfg))===sig(c)); return u?'u:'+u.id:'personalizado'; }
+// Modelos próprios: [{id,nome,cfg}], até 12
+function cleanExpUser(a){ return (Array.isArray(a)?a:[]).filter(m=>m&&okId(m.id)&&str(m.nome).trim()).slice(0,12).map(m=>({id:m.id,nome:str(m.nome).trim().slice(0,40),cfg:cleanExpRaw(m.cfg)})); }
 const expCfg=()=>state.view.exp||(state.view.exp=cleanExp());
 // Medidas derivadas (em pt / mm)
 function expMetrics(c){
   return {lh:{compacto:1.15,normal:1.3,amplo:1.5}[c.sp], gap:{compacto:3,normal:6,amplo:10}[c.sp], secK:{compacto:1,normal:1.15,amplo:1.35}[c.sp],
     title:{medio:20,grande:25,enorme:30}[c.title]+(c.fs-11), margin:{estreita:12,normal:18,larga:28}[c.margin]};
 }
-// Folha de estilo da impressão/PDF, montada a partir da configuração
-function expPrintCSS(c){
+// Folha de estilo da impressão/PDF, montada a partir da configuração (a prévia usa a mesma)
+const expHeadTxt=d=>[d.title||'Sem título',d.data?fmtDate(d.data):''].filter(Boolean).join(' · ');
+function expPrintCSS(c,d){
+  const M=expMetrics(c), q=t=>'"'+String(t).replace(/[\\"]/g,'\\$&').replace(/[\n\r]+/g,' ')+'"', box='font:8pt Arial,sans-serif;color:#8a8174';
+  const page=`@page{size:A4;margin:${M.margin}mm;${c.pageNum?`@bottom-center{content:counter(page);${box}}`:''}${c.runHead&&d?`@top-right{content:${q(expHeadTxt(d))};${box}}`:''}}`
+    +(c.runHead?'@page:first{@top-right{content:none}}':'');
+  return `@media print{\n  ${page}\n  ${expBodyCSS(c)}\n}`;
+}
+function expBodyCSS(c){
   const M=expMetrics(c), f=c.fs, P='body.read';
   const fam=c.font==='serif'?'Georgia,"Times New Roman",serif':c.font==='sans'?'Calibri,Arial,sans-serif':'';
-  let css=`@page{size:A4;margin:${M.margin}mm;${c.pageNum?'@bottom-center{content:counter(page);font:8pt Arial,sans-serif;color:#8a8174}':''}}
-  ${P} .paper{padding:0}
+  let css=`${P} .paper{padding:0}
   ${P} .r-head h1{font-size:${M.title}pt;font-weight:700;line-height:1.15;margin:0 0 5pt;padding-bottom:6pt;border-bottom:2.5pt solid var(--gold);-webkit-print-color-adjust:exact;print-color-adjust:exact}
   ${P} .r-meta{font-size:${f-2}pt;gap:2pt 12pt}
   ${P} .r-idea{margin:8pt 0 0;padding:6pt 10pt;font-size:${f+.5}pt;line-height:1.35}
@@ -1128,9 +1172,9 @@ function expPrintCSS(c){
   if(c.verses==='ref')css+=`\n  ${P} .r-verse{padding:2pt 0 2pt 10pt;background:none;border:0;border-left:3pt solid var(--gold);border-radius:0}\n  ${P} .r-verse .ed,${P} .r-verse::before{display:none}\n  ${P} .r-verse cite{text-align:left;margin:0;font-size:${f-.5}pt}`;
   if(c.color!=='cor')css+=`\n  ${P} .paper{filter:grayscale(1)}\n  ${P} .verse,${P} .note,${P} .r-idea{background:none!important;border-color:#999!important}\n  ${P} .paper .ed [style*="background"],${P} .paper mark{background:#e3e3e3!important}`;
   if(c.color==='pb')css+=`\n  ${P} .paper,${P} .paper *{color:#000!important}\n  ${P} .r-head h1,${P} .r-sec,${P} .verse,${P} .note{border-color:#000!important}`;
-  return `@media print{\n  ${css}\n}`;
+  return css;
 }
-function applyExpPrint(){ let el=$('#expPrint'); if(!el){ el=document.createElement('style'); el.id='expPrint'; document.head.appendChild(el); } el.textContent=expPrintCSS(expCfg()); }
+function applyExpPrint(){ let el=$('#expPrint'); if(!el){ el=document.createElement('style'); el.id='expPrint'; document.head.appendChild(el); } el.textContent=expPrintCSS(expCfg(),state.docs.length?cur():null); }
 
 function cleanState(st){
   st.docs=(Array.isArray(st.docs)?st.docs:[]).map(cleanDoc).filter(Boolean);
@@ -1138,7 +1182,8 @@ function cleanState(st){
   st.view.notes=!!st.view.notes; st.view.tasks=!!st.view.tasks;
   st.view.fs=Math.min(1.8,Math.max(.8,+st.view.fs||1));
   st.favs=(Array.isArray(st.favs)?st.favs:[]).filter(f=>f&&typeof f==='object'&&okId(f.id)&&/^[A-Z0-9]{3}$/.test(f.book)).map(f=>({id:f.id,src:str(f.src).slice(0,20),book:f.book,ch:Math.max(1,+f.ch|0),vs:(Array.isArray(f.vs)?f.vs:[]).map(n=>+n|0).filter(n=>n>0).slice(0,200),ref:str(f.ref).slice(0,80),text:str(f.text).slice(0,4000),at:+f.at||0})).slice(0,500);
-  st.view.exp=cleanExp(st.view.exp);
+  st.view.expUser=cleanExpUser(st.view.expUser);
+  st.view.exp=cleanExpRaw(st.view.exp);
   if(!FONTS[st.view.font])st.view.font='source';
   if(!THEMES[st.view.theme])st.view.theme='elegante';
   if(!THEMES[st.view.theme].pals[st.view.pal])st.view.pal=Object.keys(THEMES[st.view.theme].pals)[0];
@@ -1810,26 +1855,30 @@ function buildDocx(){
 
   const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const MG=Math.round(M.margin*56.7);                              // mm -> twips
-  const foot=c.pageNum?'<w:footerReference w:type="default" r:id="rId2"/>':'';
+  // Cabeçalho (título · data) a partir da 2ª página; o rodapé com o número vale para todas
+  const foot=(c.runHead?'<w:headerReference w:type="default" r:id="rId3"/>':'')+(c.pageNum?'<w:footerReference w:type="default" r:id="rId2"/>'+(c.runHead?'<w:footerReference w:type="first" r:id="rId2"/>':''):'');
   let documentXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document ${NS}><w:body>${B.join('')}<w:sectPr>${foot}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${MG}" w:right="${MG}" w:bottom="${MG}" w:left="${MG}" w:header="567" w:footer="${Math.round(MG/2)}" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+<w:document ${NS}><w:body>${B.join('')}<w:sectPr>${foot}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${MG}" w:right="${MG}" w:bottom="${MG}" w:left="${MG}" w:header="${Math.round(MG/2)}" w:footer="${Math.round(MG/2)}" w:gutter="0"/>${c.runHead?'<w:titlePg/>':''}</w:sectPr></w:body></w:document>`;
   documentXml=docxColors(documentXml,c.color);
   const footerXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:ftr ${NS}><w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:color w:val="8A8174"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:color w:val="8A8174"/><w:sz w:val="16"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+  const headerXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr ${NS}><w:p><w:pPr><w:jc w:val="right"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:color w:val="8A8174"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">${xesc(expHeadTxt(d))}</w:t></w:r></w:p></w:hdr>`;
   const stylesXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${DF}" w:hAnsi="${DF}" w:cs="${DF}" w:eastAsia="${DF}"/><w:color w:val="2A251F"/><w:sz w:val="${hp(fs)}"/><w:szCs w:val="${hp(fs)}"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="${GAP}" w:line="${LINE}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
   const files=[
     {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`},
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`},
     {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`},
     {name:'docProps/core.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(d.title||'Esboço')}</dc:title><dc:subject>${xesc(d.serie)}</dc:subject><dc:language>pt-BR</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`},
     {name:'word/_rels/document.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`},
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/></Relationships>`},
     {name:'word/document.xml',data:documentXml},
     {name:'word/styles.xml',data:stylesXml},
     {name:'word/footer1.xml',data:footerXml},
+    {name:'word/header1.xml',data:headerXml},
   ];
   return makeZip(files);
 }
@@ -1947,17 +1996,52 @@ const EXP_LBL={sp:{compacto:'Compacto',normal:'Normal',amplo:'Amplo'},title:{med
   margin:{estreita:'Estreita',normal:'Normal',larga:'Larga'},font:{tema:'A do tema',serif:'Serifada',sans:'Sem serifa'},
   color:{cor:'Colorido',cinza:'Cinza',pb:'Preto e branco'},verses:{full:'Texto completo',ref:'Só a referência'}};
 function expRender(){
-  const c=expCfg();
+  const c=expCfg(); c.preset=expWhichPreset(c);
   $('#expPresets').innerHTML=Object.entries(EXP_PRESETS).map(([k,p])=>`<button data-preset="${k}" class="${c.preset===k?'on':''}"><b>${p.nome}</b><small>${p.desc}</small></button>`).join('');
+  const mine=state.view.expUser||[];
+  $('#expMine').innerHTML=mine.map(m=>`<span class="exp-chip ${c.preset==='u:'+m.id?'on':''}"><button type="button" data-mine="${m.id}">${esc(m.nome)}</button><button type="button" class="del" data-mine-del="${m.id}" title="Apagar este modelo">✕</button></span>`).join('')||'<span class="exp-mine-l">nenhum ainda</span>';
+  $('#expAdd').hidden=mine.length>=12||!$('#expAddForm').hidden;
   $$('#expModal .exp-seg').forEach(el=>{ const k=el.dataset.x; el.innerHTML=EXP_OPTS[k].map(v=>`<button type="button" data-v="${v}" class="${c[k]===v?'on':''}">${EXP_LBL[k][v]}</button>`).join(''); });
   const fs=$('#expModal select[data-x="fs"]'); fs.innerHTML=EXP_OPTS.fs.map(v=>`<option value="${v}" ${c.fs===v?'selected':''}>${v} pt</option>`).join('');
   const fo=$('#expModal select[data-x="font"]'); fo.innerHTML=EXP_OPTS.font.map(v=>`<option value="${v}" ${c.font===v?'selected':''}>${EXP_LBL.font[v]}</option>`).join('');
   $('#expCustom').hidden=c.preset!=='personalizado';
+  expPreview();
   $$('#expModal input[data-x]').forEach(i=>i.checked=!!c[i.dataset.x]);
   $$('#expModal input[data-xm]').forEach(i=>i.checked=!!c.meta[i.dataset.xm]);
 }
 function expSet(fn){ const c=expCfg(); fn(c); c.preset=expWhichPreset(c); state.view.exp=c; save(false); applyExpPrint(); expRender(); }
-$('#expCfgBtn').onclick=()=>{ closeMenus(); expRender(); $('#expModal').hidden=false; };
+$('#expCfgBtn').onclick=()=>{ closeMenus(); $('#expAddForm').hidden=true; expRender(); $('#expModal').hidden=false; };
+// Prévia ao vivo (só no computador): a 1ª página do esboço aberto, com a mesma folha de estilo do PDF
+const mqPrev=matchMedia('(min-width:1100px)'); let expPrevT=null;
+function expPreview(){ if(!mqPrev.matches)return; clearTimeout(expPrevT); expPrevT=setTimeout(expPreviewNow,120); }
+mqPrev.addEventListener('change',expPreview);
+function expPreviewNow(){
+  if($('#expModal').hidden||!mqPrev.matches)return;
+  const d=cur(), c=expCfg(), M=expMetrics(c), nums=numbering(), vn=state.view.notes, vt=state.view.tasks;
+  state.view.notes=c.notes; state.view.tasks=c.tasks;
+  let body; try{ body=readHeadHTML(d)+'<div class="rule"></div>'+d.blocks.map(b=>readBlockHTML(b,nums[b.id])).join(''); } finally { state.view.notes=vn; state.view.tasks=vt; }
+  const css=$('style').textContent+themeCSS(), fonts=fontNow()?`<link rel="stylesheet" href="${fontsURL()}">`:'';
+  const pg=`.pg{width:210mm;height:297mm;box-sizing:border-box;padding:${M.margin}mm;overflow:hidden;position:relative;background:#fff}
+    html,body{margin:0;background:#fff} body.read .paper{border:0;box-shadow:none;border-radius:0;max-width:none;background:#fff}
+    .verse,.note,.r-idea{-webkit-print-color-adjust:exact}
+    .pgn{position:absolute;bottom:${(M.margin/2).toFixed(1)}mm;left:0;right:0;text-align:center;font:8pt Arial,sans-serif;color:#8a8174}`;
+  $('#expPrevDoc').textContent=d.title||'Sem título';
+  $('#expFrame').srcdoc=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">${fonts}<style>${css}${pg}${expBodyCSS(c)}</style></head><body class="read" data-theme="${themeNow().key}"><div class="pg"><div class="paper">${body}</div>${c.pageNum?'<div class="pgn">1</div>':''}</div></body></html>`;
+}
+// Meus modelos
+$('#expAdd').onclick=()=>{ $('#expAddForm').hidden=false; $('#expAdd').hidden=true; $('#expAddName').value=''; $('#expAddName').focus(); };
+$('#expAddCancel').onclick=()=>{ $('#expAddForm').hidden=true; expRender(); };
+$('#expAddForm').onsubmit=e=>{ e.preventDefault(); const nome=$('#expAddName').value.trim(); if(!nome)return $('#expAddName').focus();
+  const list=state.view.expUser=state.view.expUser||[]; const cfg={...expCfg(),meta:{...expCfg().meta}}; delete cfg.preset;
+  const ex=list.find(m=>m.nome.toLowerCase()===nome.toLowerCase());
+  if(ex){ if(!confirm(`Já existe o modelo "${ex.nome}". Substituir pela configuração atual?`))return; ex.cfg=cleanExpRaw(cfg); }
+  else list.push({id:'m'+Date.now().toString(36),nome,cfg:cleanExpRaw(cfg)});
+  $('#expAddForm').hidden=true; save(false); expRender(); };
+$('#expMine').addEventListener('click',e=>{
+  const u=e.target.closest('[data-mine]'), del=e.target.closest('[data-mine-del]');
+  if(u){ const m=(state.view.expUser||[]).find(x=>x.id===u.dataset.mine); if(m){ state.view.exp=cleanExpRaw(m.cfg); save(false); applyExpPrint(); expRender(); } }
+  if(del){ const m=(state.view.expUser||[]).find(x=>x.id===del.dataset.mineDel); if(m&&confirm(`Apagar o modelo "${m.nome}"?`)){ state.view.expUser=state.view.expUser.filter(x=>x!==m); save(false); expRender(); } }
+});
 const expClose=()=>{ $('#expModal').hidden=true; };
 $('#expClose').onclick=expClose; $('#expOk').onclick=expClose;
 $('#expModal').addEventListener('click',e=>{ if(e.target.id==='expModal')expClose(); });
@@ -2705,7 +2789,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.23';
+const APP_VERSION='1.24';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
