@@ -140,6 +140,19 @@ details.menu summary::-webkit-details-marker{display:none}
 .exp-seg button:first-child{border-left:0}
 .exp-seg button.on{background:var(--gold);color:#fff}
 .exp-cks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 10px}
+.exp-ncol{display:flex;gap:6px}
+.exp-ncol button{width:30px;height:24px;border-radius:6px;border:1px solid var(--line2);position:relative;padding:0}
+.exp-ncol button.on{border:2px solid var(--gold-deep)}
+.exp-ncol button.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--gold-deep);font-weight:700}
+.exp-ncol button:not(.on){opacity:.45}
+#expNoteRow.off{opacity:.45;pointer-events:none}
+.exp-filein{display:flex;gap:6px}
+.exp-filein input{flex:1;min-width:0;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;background:var(--field);font-size:14px;font-family:ui-monospace,Consolas,monospace}
+.exp-toks{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.exp-toks button{background:var(--field);border:1px solid var(--line2);border-radius:999px;padding:2px 9px;font-size:12px;color:var(--gold-deep)}
+.exp-toks button:hover{border-color:var(--gold)}
+.exp-fex{color:var(--muted);font-size:12.5px;word-break:break-all}
+.exp-fex b{color:var(--ink);font-weight:600}
 .exp-foot{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
 .exp-mine{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 14px;font-size:13px}
 .exp-mine-l{color:var(--muted)}
@@ -709,7 +722,13 @@ body.bible-open .panel{display:none}
           <label class="xck"><input type="checkbox" data-x="notes"> Anotações</label>
           <label class="xck"><input type="checkbox" data-x="tasks"> Pendências</label>
         </div>
+        <div class="exp-row" id="expNoteRow"><span>Cores das anotações</span><div class="exp-ncol" id="expNoteCols"></div></div>
         <div class="exp-row"><span>Versículos</span><div class="exp-seg" data-x="verses"></div></div>
+      </fieldset>
+      <fieldset class="exp-inc exp-file"><legend>Nome do arquivo</legend>
+        <div class="exp-filein"><input id="expFileTpl" maxlength="120" spellcheck="false"><button type="button" class="btn" id="expFileDef" title="Voltar ao padrão">Padrão</button></div>
+        <div class="exp-toks">Inserir: <button type="button" data-tok="{data}">data</button><button type="button" data-tok="{título}">título</button><button type="button" data-tok="{série}">série</button><button type="button" data-tok="{culto}">culto</button><button type="button" data-tok="{texto-base}">texto-base</button></div>
+        <small class="exp-fex">Exemplo: <b id="expFileEx"></b></small>
       </fieldset>
     </div>
     </div>
@@ -1101,7 +1120,7 @@ function cleanDoc(d){
 /* ================= Configuração de exportação (Word e PDF) =================
    Uma configuração só, para todos os esboços. Fica em state.view.exp (vai junto para o Drive). Papel: sempre A4. */
 const EXP_DEF={preset:'compacto',fs:11,sp:'compacto',title:'grande',margin:'normal',font:'tema',color:'cor',pageNum:true,runHead:false,
-  meta:{serie:true,data:true,local:true,base:true},ideia:true,sub:true,notes:true,tasks:false,verses:'full'};
+  meta:{serie:true,data:true,local:true,base:true},ideia:true,sub:true,notes:true,noteColors:{yellow:true,blue:true,green:true,pink:true},tasks:false,verses:'full'};
 const EXP_PRESETS={
   compacto:{nome:'Compacto',desc:'Letra 11, pouco espaço. O padrão.',cfg:{}},
   pulpito:{nome:'Púlpito',desc:'Letra grande para ler pregando.',cfg:{fs:14,sp:'amplo',title:'enorme'}},
@@ -1110,21 +1129,23 @@ const EXP_PRESETS={
 };
 const EXP_OPTS={fs:[10,11,12,13,14,15,16],sp:['compacto','normal','amplo'],title:['medio','grande','enorme'],margin:['estreita','normal','larga'],
   font:['tema','serif','sans'],color:['cor','cinza','pb'],verses:['full','ref']};
-const expPresetCfg=k=>{ const p=EXP_PRESETS[k]; return JSON.parse(JSON.stringify({...EXP_DEF,...p.cfg,preset:k,meta:{...EXP_DEF.meta,...(p.cfg.meta||{})}})); };
+const expPresetCfg=k=>{ const p=EXP_PRESETS[k]; return JSON.parse(JSON.stringify({...EXP_DEF,...p.cfg,preset:k,meta:{...EXP_DEF.meta,...(p.cfg.meta||{})},noteColors:{...EXP_DEF.noteColors}})); };
 function cleanExp(e){ const o=cleanExpRaw(e); o.preset=expWhichPreset(o); return o; }
 function cleanExpRaw(e){
   e=e&&typeof e==='object'?e:{}; const o=expPresetCfg('compacto');
   for(const k of Object.keys(EXP_OPTS))if(EXP_OPTS[k].includes(k==='fs'?+e[k]:e[k]))o[k]=k==='fs'?+e[k]:e[k];
   for(const k of ['pageNum','runHead','ideia','sub','notes','tasks'])if(typeof e[k]==='boolean')o[k]=e[k];
   if(e.meta&&typeof e.meta==='object')for(const k of Object.keys(o.meta))if(typeof e.meta[k]==='boolean')o.meta[k]=e.meta[k];
+  if(e.noteColors&&typeof e.noteColors==='object')for(const k of Object.keys(o.noteColors))if(typeof e.noteColors[k]==='boolean')o.noteColors[k]=e.noteColors[k];
   return o;
 }
-function expWhichPreset(c){ const sig=x=>JSON.stringify({...x,preset:0,meta:{...x.meta}});
+function expWhichPreset(c){ const sig=x=>JSON.stringify({...x,preset:0,meta:{...x.meta},noteColors:{...x.noteColors}});
   const b=Object.keys(EXP_PRESETS).find(k=>sig(expPresetCfg(k))===sig(c)); if(b)return b;
   const u=(state&&state.view&&state.view.expUser||[]).find(m=>sig(cleanExpRaw(m.cfg))===sig(c)); return u?'u:'+u.id:'personalizado'; }
 // Modelos próprios: [{id,nome,cfg}], até 12
 function cleanExpUser(a){ return (Array.isArray(a)?a:[]).filter(m=>m&&okId(m.id)&&str(m.nome).trim()).slice(0,12).map(m=>({id:m.id,nome:str(m.nome).trim().slice(0,40),cfg:cleanExpRaw(m.cfg)})); }
 const expCfg=()=>state.view.exp||(state.view.exp=cleanExp());
+const FILE_TPL_DEF='{data} - {título}';
 // Medidas derivadas (em pt / mm)
 function expMetrics(c){
   return {lh:{compacto:1.15,normal:1.3,amplo:1.5}[c.sp], gap:{compacto:3,normal:6,amplo:10}[c.sp], secK:{compacto:1,normal:1.15,amplo:1.35}[c.sp],
@@ -1168,6 +1189,7 @@ function expBodyCSS(c){
   if(fam)css+=`\n  ${P} .paper,${P} .paper .r-head h1,${P} .paper .r-sec h2,${P} .paper .r-text,${P} .paper .ed,${P} .paper .r-idea{font-family:${fam}}`;
   ['serie','data','local','base'].forEach(k=>{ if(!c.meta[k])css+=`\n  ${P} .r-meta [data-m="${k}"]{display:none}`; });
   if(!c.ideia)css+=`\n  ${P} .r-idea{display:none}`;
+  Object.entries(c.noteColors).forEach(([k,on])=>{ if(!on)css+=`\n  ${P} .r-note.c-${k}{display:none}`; });
   if(!c.sub)css+=`\n  ${P} .r-sec p{display:none}`;
   if(c.verses==='ref')css+=`\n  ${P} .r-verse{padding:2pt 0 2pt 10pt;background:none;border:0;border-left:3pt solid var(--gold);border-radius:0}\n  ${P} .r-verse .ed,${P} .r-verse::before{display:none}\n  ${P} .r-verse cite{text-align:left;margin:0;font-size:${f-.5}pt}`;
   if(c.color!=='cor')css+=`\n  ${P} .paper{filter:grayscale(1)}\n  ${P} .verse,${P} .note,${P} .r-idea{background:none!important;border-color:#999!important}\n  ${P} .paper .ed [style*="background"],${P} .paper mark{background:#e3e3e3!important}`;
@@ -1183,6 +1205,7 @@ function cleanState(st){
   st.view.fs=Math.min(1.8,Math.max(.8,+st.view.fs||1));
   st.favs=(Array.isArray(st.favs)?st.favs:[]).filter(f=>f&&typeof f==='object'&&okId(f.id)&&/^[A-Z0-9]{3}$/.test(f.book)).map(f=>({id:f.id,src:str(f.src).slice(0,20),book:f.book,ch:Math.max(1,+f.ch|0),vs:(Array.isArray(f.vs)?f.vs:[]).map(n=>+n|0).filter(n=>n>0).slice(0,200),ref:str(f.ref).slice(0,80),text:str(f.text).slice(0,4000),at:+f.at||0})).slice(0,500);
   st.view.expUser=cleanExpUser(st.view.expUser);
+  st.view.expFile=typeof st.view.expFile==='string'&&st.view.expFile.trim()?st.view.expFile.slice(0,120):FILE_TPL_DEF;
   st.view.exp=cleanExpRaw(st.view.exp);
   if(!FONTS[st.view.font])st.view.font='source';
   if(!THEMES[st.view.theme])st.view.theme='elegante';
@@ -1692,9 +1715,17 @@ function download(name,content,type){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
-// Nome dos arquivos exportados: "aaaa.mm.dd - Título da mensagem" (data do cabeçalho)
-const docFileName=d=>{ const t=String(d.title||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'').slice(0,120)||'Esboço';
-  return (/^\d{4}-\d{2}-\d{2}$/.test(d.data||'')?d.data.replace(/-/g,'.')+' - ':'')+t; };
+// Nome dos arquivos exportados: modelo com {data} {título} {série} {culto} {texto-base} (padrão "{data} - {título}")
+const FILE_TOK={data:d=>/^\d{4}-\d{2}-\d{2}$/.test(d.data||'')?d.data.replace(/-/g,'.'):'',titulo:d=>d.title,serie:d=>d.serie,culto:d=>d.local,textobase:d=>d.base,base:d=>d.base};
+const tokKey=k=>k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/gi,'').toLowerCase();
+function docFileName(d,tpl){
+  tpl=tpl||(state.view&&state.view.expFile)||FILE_TPL_DEF;
+  let t=tpl.replace(/\{([^{}]{1,20})\}/g,(m,k)=>{ const f=FILE_TOK[tokKey(k)]; return f?String(f(d)||''):m; });
+  t=t.replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ')
+     .replace(/\s*([-–—·|,])\s*(?:[-–—·|,]\s*)+/g,' $1 ')       // separadores que sobraram de campos vazios
+     .replace(/^[\s\-–—·|,._]+|[\s\-–—·|,_]+$/g,'').replace(/[. ]+$/,'').trim().slice(0,150);
+  return t||String(d.title||'').replace(/[\\/:*?"<>|]+/g,' ').trim()||'Esboço';
+}
 window.addEventListener('beforeprint',()=>{ if(!document.body.classList.contains('page-open')&&!ST.on){ document.body.dataset.title=document.title; document.title=docFileName(cur()); } });
 window.addEventListener('afterprint',()=>{ if(document.body.dataset.title){ document.title=document.body.dataset.title; delete document.body.dataset.title; } });
 const slug=s=>(s||'esboco').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
@@ -1838,7 +1869,7 @@ function buildDocx(){
       if(strip(b.html).trim())B.push(richParas(b.html,{i:true,sz:hp(fs)},{...box,after:0,line:LINE}));
       B.push(wPara([{t:cite,b:true,color:GOLDD,sz:hp(fs-2.5),font:'Calibri'}],{...box,keepNext:false,jc:'right',before:20,after:Math.max(100,GAP*2)}));
     }
-    if(b.type==='note'&&c.notes&&strip(b.html).trim()){
+    if(b.type==='note'&&c.notes&&c.noteColors[NOTE_FILL[b.color]?b.color:'yellow']&&strip(b.html).trim()){
       const f=NOTE_FILL[b.color]||NOTE_FILL.yellow;
       const box={shd:f,ind:[140,140],keepLines:true,bdr:['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="4" w:color="${f}"/>`).join('')};
       B.push(wPara([{t:'✎ Anotação',caps:true,b:true,sz:hp(fs-4),color:MUTED,spacing:20,font:'Calibri'}],{...box,after:0,keepNext:true,line:240}));
@@ -2005,6 +2036,11 @@ function expRender(){
   const fs=$('#expModal select[data-x="fs"]'); fs.innerHTML=EXP_OPTS.fs.map(v=>`<option value="${v}" ${c.fs===v?'selected':''}>${v} pt</option>`).join('');
   const fo=$('#expModal select[data-x="font"]'); fo.innerHTML=EXP_OPTS.font.map(v=>`<option value="${v}" ${c.font===v?'selected':''}>${EXP_LBL.font[v]}</option>`).join('');
   $('#expCustom').hidden=c.preset!=='personalizado';
+  const NC={yellow:'Amarela',blue:'Azul',green:'Verde',pink:'Rosa'};
+  $('#expNoteCols').innerHTML=Object.keys(NC).map(k=>`<button type="button" data-ncol="${k}" class="${c.noteColors[k]?'on':''}" style="background:var(--n-${k})" title="Anotações ${NC[k].toLowerCase()}s: ${c.noteColors[k]?'saem':'não saem'}" aria-pressed="${!!c.noteColors[k]}"></button>`).join('');
+  $('#expNoteRow').classList.toggle('off',!c.notes);
+  if(document.activeElement!==$('#expFileTpl'))$('#expFileTpl').value=state.view.expFile||FILE_TPL_DEF;
+  expFileEx();
   expPreview();
   $$('#expModal input[data-x]').forEach(i=>i.checked=!!c[i.dataset.x]);
   $$('#expModal input[data-xm]').forEach(i=>i.checked=!!c.meta[i.dataset.xm]);
@@ -2022,12 +2058,23 @@ function expPreviewNow(){
   let body; try{ body=readHeadHTML(d)+'<div class="rule"></div>'+d.blocks.map(b=>readBlockHTML(b,nums[b.id])).join(''); } finally { state.view.notes=vn; state.view.tasks=vt; }
   const css=$('style').textContent+themeCSS(), fonts=fontNow()?`<link rel="stylesheet" href="${fontsURL()}">`:'';
   const pg=`.pg{width:210mm;height:297mm;box-sizing:border-box;padding:${M.margin}mm;overflow:hidden;position:relative;background:#fff}
-    html,body{margin:0;background:#fff} body.read .paper{border:0;box-shadow:none;border-radius:0;max-width:none;background:#fff}
+    html,body{margin:0;background:#fff} body.read .paper{border:0;box-shadow:none;border-radius:0;max-width:none;background:#fff;height:100%;overflow:hidden}
     .verse,.note,.r-idea{-webkit-print-color-adjust:exact}
     .pgn{position:absolute;bottom:${(M.margin/2).toFixed(1)}mm;left:0;right:0;text-align:center;font:8pt Arial,sans-serif;color:#8a8174}`;
   $('#expPrevDoc').textContent=d.title||'Sem título';
   $('#expFrame').srcdoc=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">${fonts}<style>${css}${pg}${expBodyCSS(c)}</style></head><body class="read" data-theme="${themeNow().key}"><div class="pg"><div class="paper">${body}</div>${c.pageNum?'<div class="pgn">1</div>':''}</div></body></html>`;
 }
+// Cores das anotações
+$('#expNoteCols').addEventListener('click',e=>{ const b=e.target.closest('[data-ncol]'); if(b)expSet(c=>c.noteColors[b.dataset.ncol]=!c.noteColors[b.dataset.ncol]); });
+// Nome do arquivo
+function expFileEx(){ const d=cur(); $('#expFileEx').textContent=docFileName(d,$('#expFileTpl').value||FILE_TPL_DEF)+'.docx'; }
+let expFileT=null;
+$('#expFileTpl').addEventListener('input',()=>{ expFileEx(); clearTimeout(expFileT); expFileT=setTimeout(()=>{ const v=$('#expFileTpl').value.trim(); state.view.expFile=v||FILE_TPL_DEF; save(false); },400); });
+// campo vazio volta ao padrão só se continuar vazio (clicar num botão de campo tira o foco por um instante)
+$('#expFileTpl').addEventListener('blur',()=>setTimeout(()=>{ const i=$('#expFileTpl'); if(document.activeElement!==i&&!i.value.trim()){ i.value=FILE_TPL_DEF; state.view.expFile=FILE_TPL_DEF; save(false); expFileEx(); } },300));
+$('#expFileDef').onclick=()=>{ $('#expFileTpl').value=FILE_TPL_DEF; state.view.expFile=FILE_TPL_DEF; save(false); expFileEx(); };
+$('#expModal').addEventListener('click',e=>{ const b=e.target.closest('[data-tok]'); if(!b)return; const i=$('#expFileTpl'), st=i.selectionStart??i.value.length, en=i.selectionEnd??st;
+  i.value=i.value.slice(0,st)+b.dataset.tok+i.value.slice(en); i.focus(); const p=st+b.dataset.tok.length; i.setSelectionRange(p,p); i.dispatchEvent(new Event('input')); });
 // Meus modelos
 $('#expAdd').onclick=()=>{ $('#expAddForm').hidden=false; $('#expAdd').hidden=true; $('#expAddName').value=''; $('#expAddName').focus(); };
 $('#expAddCancel').onclick=()=>{ $('#expAddForm').hidden=true; expRender(); };
@@ -2789,7 +2836,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.24';
+const APP_VERSION='1.25';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
