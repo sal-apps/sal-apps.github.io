@@ -603,8 +603,8 @@ body.bible-open .panel{display:none}
     <button data-mode="read">Púlpito</button>
   </div>
   <button class="tbtn icon-tb" id="darkBtn" title="Fundo escuro">🌙</button>
-  <button class="tbtn icon-tb" id="bibleBtn" title="Abrir a Bíblia ao lado do esboço">📖<span class="lbl"> Bíblia</span></button>
-  <button class="tbtn wake-tb" id="wakeBtn" title="Manter a tela do aparelho ligada enquanto prega">🔆<span class="lbl"> Tela ligada</span></button>
+  <button class="tbtn icon-tb wake-tb" id="wakeBtn" title="Manter a tela do aparelho ligada enquanto prega" aria-label="Tela ligada">🔆</button>
+  <button class="tbtn icon-tb" id="bibleBtn" title="Abrir a Bíblia ao lado do esboço" aria-label="Bíblia">📖</button>
   <div class="sp"></div>
   <span class="status" id="status">Salvo</span>
   <button class="g-btn" id="gTopLogin" hidden><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>Entrar com Google</span></button>
@@ -1469,7 +1469,7 @@ $$('.sb-sec > summary').forEach(sm=>sm.addEventListener('click',e=>{
 document.addEventListener('click',e=>{ if(isMobile()&&document.body.classList.contains('side-open')&&!e.target.closest('#side,#sideToggle,.modal'))document.body.classList.remove('side-open'); });
 
 /* Modo */
-$('#modeSeg').addEventListener('click',e=>{const m=e.target.dataset.mode; if(!m||m===mode)return; mode=m; if(mode==='edit'&&W.on){wakeOff();W.on=false;updWake();} render(); window.scrollTo({top:0});});
+$('#modeSeg').addEventListener('click',e=>{const m=e.target.closest('[data-mode]')?.dataset.mode; if(!m||m===mode)return; mode=m; if(mode==='edit'&&W.on){wakeOff();W.on=false;updWake();} render(); window.scrollTo({top:0});});
 $('#vNotes').onchange=e=>{state.view.notes=e.target.checked; save(false); renderBlocks();};
 $('#vTasks').onchange=e=>{state.view.tasks=e.target.checked; save(false); renderBlocks();};
 $('#fsMinus').onclick=()=>{state.view.fs=Math.max(.8,+(state.view.fs-.1).toFixed(2)); save(false); render();};
@@ -2480,7 +2480,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.19';
+const APP_VERSION='1.20';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
@@ -2547,7 +2547,7 @@ async function wakeOn(){
   }catch(_){ return false; }
 }
 function wakeOff(){ if(W.lock){W.lock.release().catch(()=>{});W.lock=null;} if(W.vid)W.vid.pause(); }
-function updWake(){ const b=$('#wakeBtn'); b.classList.toggle('on',W.on); b.title=W.on?'Tela ligada — toque para desligar':'Manter a tela do aparelho ligada enquanto prega'; b.innerHTML=W.on?'🔆<span class="lbl"> Tela ligada ✓</span>':'🔆<span class="lbl"> Tela ligada</span>'; }
+function updWake(){ const b=$('#wakeBtn'); b.classList.toggle('on',W.on); b.title=W.on?'Tela ligada — toque para desligar':'Manter a tela do aparelho ligada enquanto prega'; b.textContent='🔆'; }
 $('#wakeBtn').onclick=async()=>{ if(W.on){wakeOff();W.on=false;setStatus('A tela pode apagar normalmente');} else { W.on=await wakeOn(); setStatus(W.on?'🔆 A tela vai ficar ligada':'Este navegador não deixou manter a tela ligada'); } updWake(); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&W.on&&!W.lock)wakeOn(); });
 
