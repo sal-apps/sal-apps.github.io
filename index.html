@@ -1354,12 +1354,54 @@ $('#fmtbar').addEventListener('click',e=>{
   const c=e.target.closest('button')?.dataset.cmd; if(!c)return;
   const ae=document.activeElement; if(!ae||!ae.isContentEditable){ setStatus('Clique dentro de um texto primeiro'); return; }
   document.execCommand('styleWithCSS',false,true);
-  if(c==='hilite')document.execCommand('hiliteColor',false,'#f7e3a0');
+  if(c==='hilite'){ if(hlAll(ae))hlRemove(ae); else document.execCommand('hiliteColor',false,'#f7e3a0'); }
   else if(c==='red')document.execCommand('foreColor',false,'#b3261e');
   else if(c==='black')document.execCommand('foreColor',false,'#000000');
-  else if(c==='removeFormat'){document.execCommand('removeFormat');document.execCommand('hiliteColor',false,'transparent');}
+  else if(c==='removeFormat'){document.execCommand('removeFormat');hlRemove(ae);}
   else document.execCommand(c);
 });
+/* Marca-texto: "Destacar" liga e desliga (como o negrito).
+   Para tirar, o trecho selecionado sai de dentro do destaque, que é dividido em antes/depois. */
+const isHL=el=>el&&el.nodeType===1&&(el.tagName==='MARK'||(!!el.style&&!!el.style.backgroundColor&&!neutralColor('background-color',el.style.backgroundColor)));
+const hlAnc=(n,root)=>{ let top=null; for(let e=n.nodeType===1?n:n.parentElement;e&&e!==root;e=e.parentElement)if(isHL(e))top=e; return top; };
+function hlAll(root){ // todo o texto selecionado já está destacado?
+  const sel=getSelection(); if(!sel.rangeCount||sel.isCollapsed)return false;
+  const r=sel.getRangeAt(0); if(!root.contains(r.commonAncestorContainer))return false;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n, any=false;
+  while((n=w.nextNode())){ if(!r.intersectsNode(n)||!n.textContent.trim())continue;
+    if(n===r.startContainer&&r.startOffset>=n.length)continue; if(n===r.endContainer&&r.endOffset===0)continue;
+    any=true; if(!hlAnc(n,root))return false; }
+  return any;
+}
+function hlStrip(node){ // tira o destaque de tudo dentro do trecho
+  const els=node.nodeType===1?[node,...node.querySelectorAll('*')]:[...node.querySelectorAll?node.querySelectorAll('*'):[]];
+  els.forEach(e=>{ if(e.tagName==='MARK'){ e.replaceWith(...e.childNodes); return; } if(e.style&&e.style.backgroundColor){ e.style.removeProperty('background-color'); if(!e.getAttribute('style'))e.removeAttribute('style'); } });
+}
+function hlRemove(root){
+  const sel=getSelection(); if(!sel.rangeCount||sel.isCollapsed)return;
+  const r=sel.getRangeAt(0); if(!root.contains(r.commonAncestorContainer))return;
+  const cac=r.commonAncestorContainer, A=hlAnc(cac,root); // destaque que envolve toda a seleção
+  const mid=r.extractContents(); hlStrip(mid);
+  const first=mid.firstChild, last=mid.lastChild;
+  if(A){
+    // divide o destaque: [antes, destacado] [trecho sem destaque] [depois, destacado]
+    const rest=document.createRange(); rest.setStart(r.startContainer,r.startOffset); rest.setEnd(A,A.childNodes.length);
+    const afterBox=A.cloneNode(false); afterBox.append(rest.extractContents());
+    // mantém a formatação que envolvia o trecho (negrito, cor…), sem o destaque
+    let midNode=mid;
+    for(let e=cac.nodeType===1?cac:cac.parentElement;e&&e!==root;e=e.parentElement){
+      if(e.tagName==='MARK')continue;
+      const box=e.cloneNode(false); box.removeAttribute('id'); if(box.style){ box.style.removeProperty('background-color'); if(!box.getAttribute('style'))box.removeAttribute('style'); }
+      box.append(midNode); midNode=box; if(e===A)break;
+    }
+    const mk=document.createTextNode(''); A.after(mk); mk.after(afterBox); mk.replaceWith(midNode);
+    if(!afterBox.textContent)afterBox.remove(); if(!A.textContent)A.remove();
+  } else r.insertNode(mid);
+  root.querySelectorAll('span,mark,b,i,u,strong,em,font').forEach(e=>{ if(!e.textContent&&!e.querySelector('br,img'))e.remove(); });
+  // seleciona de novo o trecho e salva
+  try{ if(first&&last&&first.isConnected&&last.isConnected){ const nr=document.createRange(); nr.setStartBefore(first); nr.setEndAfter(last); sel.removeAllRanges(); sel.addRange(nr); } }catch(_){}
+  root.dispatchEvent(new Event('input',{bubbles:true}));
+}
 
 /* Painel */
 $('.panel').addEventListener('click',e=>{
@@ -2438,7 +2480,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.18';
+const APP_VERSION='1.19';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
