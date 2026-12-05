@@ -51,9 +51,22 @@ input,select,textarea{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:8px}
 .brand b{color:var(--brand-accent);font-weight:normal}
 .brand .bk{width:22px;height:22px;flex:none;color:var(--brand-accent)}
-.brand .by{font-family:var(--sans);font-size:11.5px;font-weight:300;letter-spacing:.2px;opacity:.62;margin-left:6px;white-space:nowrap}
-.credit{display:none;margin:4px 0 0;font-size:11px;text-align:center;color:var(--muted);font-weight:300}
-@media (max-width:1250px){.brand .by{display:none}.credit{display:block}}
+.brand .tagline{font-family:var(--serif);font-style:italic;font-size:14px;opacity:.75;padding-left:10px;margin-left:2px;border-left:1px solid rgba(255,255,255,.22)}
+body[data-theme=minimalista] .brand .tagline{border-left-color:var(--line)}
+.topbar .by{font-size:11.5px;font-weight:300;letter-spacing:.2px;opacity:.62;white-space:nowrap}
+/* Navegação de páginas no topo (computador) */
+.top-nav{display:flex;align-items:center;gap:2px;margin-left:10px}
+.top-nav a{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;color:inherit;text-decoration:none;font-size:13.5px;opacity:.8;white-space:nowrap}
+.top-nav a:hover{opacity:1;background:rgba(255,255,255,.08)}
+.top-nav a.on{opacity:1;background:rgba(255,255,255,.12);box-shadow:inset 0 -2px 0 var(--brand-accent)}
+.top-nav a .ic{font-size:14px}
+body[data-theme=minimalista] .top-nav a:hover,body[data-theme=minimalista] .top-nav a.on{background:var(--tint)}
+/* Botões do esboço só aparecem com um esboço aberto */
+body.page-open #modeSeg,body.page-open #wakeBtn,body.start-open #modeSeg,body.start-open #wakeBtn{display:none!important}
+@media (max-width:1400px){.topbar .by{display:none}}
+@media (max-width:1280px){.top-nav a .ic{display:none}}
+@media (max-width:1120px){.brand .tagline{display:none}.top-nav a{padding:6px 8px}}
+@media (max-width:980px){.top-nav a .ic{display:inline}.top-nav a .tx{display:none}}
 .icon-btn{background:none;border:0;color:inherit;font-size:20px;padding:2px 6px;display:block}
 .seg{display:flex;background:rgba(255,255,255,.08);border-radius:8px;padding:3px;margin-left:8px}
 .seg button{background:none;border:0;padding:6px 14px;border-radius:6px;color:#d9cfbd}
@@ -141,6 +154,29 @@ details.menu summary::-webkit-details-marker{display:none}
 .pv-bar{display:flex;gap:8px}
 #pageFrame{width:100%;height:calc(100vh - var(--top-h,56px) - 90px);min-height:420px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
 body.page-open .main,body.page-open .panel,body.page-open .bible{display:none!important}
+/* Tela inicial dos esboços: criar um novo ou escolher um existente */
+.start-view{grid-column:2 / -1;min-width:0}
+.start-view[hidden],body.page-open .start-view{display:none!important}
+body.start-open .main,body.start-open .panel,body.start-open .side-actions{display:none!important}
+body.start-open.bible-open .start-view{grid-column:2}
+.st-wrap{max-width:740px;margin:7vh auto 40px;text-align:center}
+.st-ic{width:42px;height:42px;color:var(--gold)}
+@media (min-width:821px){.st-title br{display:none}}
+.st-title{font-family:var(--serif);font-weight:normal;font-size:34px;line-height:1.2;margin:10px 0 24px;color:var(--ink)}
+.st-new{display:flex;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line2);border-radius:18px;padding:8px 8px 8px 6px;box-shadow:0 10px 30px rgba(70,50,20,.08)}
+.st-new:focus-within{border-color:var(--gold)}
+.st-new input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:12px;outline:none}
+.st-new .btn{border-radius:12px;padding:10px 16px;white-space:nowrap}
+.st-or{margin:30px 0 4px;color:var(--muted);font-size:13px;letter-spacing:.3px}
+.st-search{max-width:360px;margin:8px auto 14px;display:block}
+.st-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;text-align:left}
+.st-doc{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.st-doc:hover{border-color:var(--gold);background:var(--tint)}
+.st-doc b{display:block;font-family:var(--serif);font-size:16px;font-weight:normal;line-height:1.25;padding-right:26px}
+.st-doc small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.st-doc .badge{top:12px}
+@media (min-width:821px){.topbar{min-height:55px}}
+@media (max-width:820px){.st-lbl{display:none}.start-view{grid-column:1 / -1}.st-wrap{margin:3vh auto 24px}.st-title{font-size:26px}.st-new .btn{padding:10px 12px}.st-list{grid-template-columns:1fr}}
 @media (max-width:760px){.page-view{padding:0}#pageFrame{height:calc(100dvh - var(--top-h,52px) - 70px)}}
 .paper{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 30px rgba(70,50,20,.07);
   padding:40px 56px 48px;max-width:860px;margin:0 auto}
@@ -323,6 +359,18 @@ body.read .paper{padding:48px 64px 56px}
 .sb-body .sub{display:block;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:10px 2px 6px}
 .sb-body .sub:first-child{margin-top:2px}
 .sb-foot a{color:var(--muted)}
+/* Computador: páginas ficam no topo; a lateral mostra os menus e depois os esboços */
+@media (min-width:821px){
+  .sb-nav{display:none}
+  .sb-opts>summary{display:none}
+  .sb-opts{border-bottom:1px solid var(--line)}
+}
+/* Celular: páginas, depois "Opções" (menus agrupados), depois os esboços */
+@media (max-width:820px){
+  .top-nav{display:none}
+  .sb-opts-body{padding-left:10px}
+  .sb-opts-body .sb-sec>summary{font-weight:500}
+}
 .sb-foot{margin-top:auto;padding:12px 6px 4px;font-size:11.5px;color:var(--muted);font-weight:300;text-align:center}
 .fonts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .font-opt{display:flex;align-items:center;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;text-align:left;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -541,7 +589,15 @@ body.bible-open .panel{display:none}
 
 <header class="topbar">
   <button class="icon-btn" id="sideToggle" title="Meus esboços">☰</button>
-  <div class="brand"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10 5.1 7 4.6 3.5 5.1v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5v-13C17 4.6 14 5.1 12 6.6z"/><path d="M12 6.6v13"/><path d="M16.3 8.2v5.2M14.6 9.9h3.4"/></svg><span>Sal <b>App</b></span><span class="by">Desenvolvido por Mateus Miotto</span></div>
+  <div class="brand"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10 5.1 7 4.6 3.5 5.1v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5v-13C17 4.6 14 5.1 12 6.6z"/><path d="M12 6.6v13"/><path d="M16.3 8.2v5.2M14.6 9.9h3.4"/></svg><span>Sal <b>App</b></span><span class="tagline">Seja Sal da terra</span></div>
+  <nav class="top-nav" aria-label="Páginas">
+    <a href="#inicio" data-page="inicio" title="Início"><span class="ic">🏠</span><span class="tx">Início</span></a>
+    <a href="#" class="nav-docs on" title="Esboços"><span class="ic">📝</span><span class="tx">Esboços</span></a>
+    <a href="#ajuda" data-page="ajuda" title="Como usar"><span class="ic">❓</span><span class="tx">Como usar</span></a>
+    <a href="#privacidade" data-page="privacidade" title="Privacidade"><span class="ic">🔒</span><span class="tx">Privacidade</span></a>
+    <a href="#novidades" data-page="novidades" title="Novidades"><span class="ic">🆕</span><span class="tx">Novidades</span></a>
+    <a href="#" class="nav-install" title="Instalar aplicativo" hidden><span class="ic">📲</span><span class="tx">Instalar</span></a>
+  </nav>
   <div class="seg" id="modeSeg">
     <button data-mode="edit" class="on">Editar</button>
     <button data-mode="read">Púlpito</button>
@@ -552,6 +608,7 @@ body.bible-open .panel{display:none}
   <div class="sp"></div>
   <span class="status" id="status">Salvo</span>
   <button class="g-btn" id="gTopLogin" hidden><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg><span>Entrar com Google</span></button>
+  <span class="by">Desenvolvido por Mateus Miotto</span>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
 </header>
 
@@ -572,29 +629,20 @@ body.bible-open .panel{display:none}
   <aside class="side" id="side">
    <div class="sb">
     <div class="sb-head">
-      <span class="tx sb-label">Navegação</span>
+      <span class="tx sb-label">Menu</span>
       <button class="sb-col" id="sbCollapse" title="Recolher a barra lateral">«</button>
     </div>
     <nav class="sb-nav">
       <a href="#inicio" data-page="inicio" title="Início"><span class="ic">🏠</span><span class="tx">Início</span></a>
-      <a href="#" class="on" id="navDocs" title="Esboços"><span class="ic">📝</span><span class="tx">Esboços</span></a>
+      <a href="#" class="nav-docs on" title="Esboços"><span class="ic">📝</span><span class="tx">Esboços</span></a>
       <a href="#ajuda" data-page="ajuda" title="Como usar"><span class="ic">❓</span><span class="tx">Como usar</span></a>
       <a href="#privacidade" data-page="privacidade" title="Privacidade"><span class="ic">🔒</span><span class="tx">Privacidade</span></a>
       <a href="#novidades" data-page="novidades" title="Novidades"><span class="ic">🆕</span><span class="tx">Novidades</span></a>
-      <a href="#" id="navInstall" title="Instalar aplicativo" hidden><span class="ic">📲</span><span class="tx">Instalar aplicativo</span></a>
+      <a href="#" id="navInstall" class="nav-install" title="Instalar aplicativo" hidden><span class="ic">📲</span><span class="tx">Instalar aplicativo</span></a>
     </nav>
-    <details class="sb-sec" id="secDocs" open>
-      <summary title="Meus esboços"><span class="ic">📚</span><span class="tx">Meus esboços</span><span class="chev">›</span></summary>
-      <div class="sb-body">
-        <button class="btn primary" id="newDoc" style="width:100%">+ Novo esboço</button>
-        <input class="search" id="search" placeholder="Buscar por título, série, texto…">
-        <div id="docList"></div>
-        <div class="side-actions">
-          <button class="btn" id="dupDoc" title="Duplicar o esboço aberto">Duplicar</button>
-          <button class="btn" id="delDoc" title="Excluir o esboço aberto" style="color:var(--danger)">Excluir</button>
-        </div>
-      </div>
-    </details>
+    <details class="sb-sec sb-opts" id="sbOpts">
+      <summary title="Opções"><span class="ic">⚙️</span><span class="tx">Opções</span><span class="chev">›</span></summary>
+      <div class="sb-opts-body">
     <details class="sb-sec" id="secDrive">
       <summary title="Google Drive"><span class="ic" id="driveIc">☁</span><span class="tx">Google Drive</span><span class="chev">›</span></summary>
       <div class="sb-body">
@@ -646,13 +694,41 @@ body.bible-open .panel{display:none}
       <button id="importBtn">⬆ Importar backup (.json)</button>
       </div>
     </details>
-    <div class="sb-foot tx">Desenvolvido por Mateus Miotto<br><a href="#novidades" id="verLink">Versão <span id="appVer"></span></a></div>
+      </div>
+    </details>
+    <details class="sb-sec" id="secDocs" open>
+      <summary title="Meus esboços"><span class="ic">📚</span><span class="tx">Meus esboços</span><span class="chev">›</span></summary>
+      <div class="sb-body">
+        <button class="btn primary" id="newDoc" style="width:100%">+ Novo esboço</button>
+        <input class="search" id="search" placeholder="Buscar por título, série, texto…">
+        <div id="docList"></div>
+        <div class="side-actions">
+          <button class="btn" id="dupDoc" title="Duplicar o esboço aberto">Duplicar</button>
+          <button class="btn" id="delDoc" title="Excluir o esboço aberto" style="color:var(--danger)">Excluir</button>
+        </div>
+      </div>
+    </details>
+    <div class="sb-foot tx">Gratuito e sem fins lucrativos<br>Desenvolvido por Mateus Miotto<br><a href="#novidades" id="verLink">Versão <span id="appVer"></span></a></div>
    </div>
   </aside>
 
   <section class="page-view" id="pageView" hidden>
     <div class="pv-bar"><button class="btn" id="pvBack">← Voltar aos esboços</button></div>
     <iframe id="pageFrame" title="Página do Sal App"></iframe>
+  </section>
+
+  <section class="start-view" id="startView" hidden>
+    <div class="st-wrap">
+      <svg class="st-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10 5.1 7 4.6 3.5 5.1v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5v-13C17 4.6 14 5.1 12 6.6z"/><path d="M12 6.6v13"/><path d="M16.3 8.2v5.2M14.6 9.9h3.4"/></svg>
+      <h1 class="st-title" id="stHello">O que vamos preparar hoje?</h1>
+      <form class="st-new" id="stNewForm" autocomplete="off">
+        <input id="stNewTitle" placeholder="Dê um título ao novo esboço…" enterkeyhint="go">
+        <button class="btn primary">+ Criar<span class="st-lbl"> esboço</span></button>
+      </form>
+      <div class="st-or" id="stOr">ou continue um esboço existente</div>
+      <input class="search st-search" id="stSearch" placeholder="Buscar nos seus esboços…">
+      <div class="st-list" id="stList"></div>
+    </div>
   </section>
 
   <main class="main">
@@ -1074,6 +1150,7 @@ function renderSidebar(){
     return `<button class="doc ${d.id===state.cur?'on':''}" data-doc="${d.id}"><b>${esc(d.title)||'Sem título'}</b>
       <small>${[fmtDate(d.data),d.serie].filter(Boolean).map(esc).join(' · ')||'—'}</small>${p?`<span class="badge" title="Pendências abertas">${p}</span>`:''}</button>`;}).join('')
     ||'<p class="empty">Nenhum esboço encontrado.</p>';
+  renderStart();
 }
 /* ===== Tempo de ministração =====
    O esboço é a base: na hora de ministrar, cada parte é desenvolvida, explicada e aplicada.
@@ -1297,9 +1374,31 @@ $('#pend').addEventListener('change',e=>{
 });
 
 /* Lateral */
-$('#docList').addEventListener('click',e=>{const b=e.target.closest('[data-doc]'); if(!b)return; state.cur=b.dataset.doc; save(false); render(); document.body.classList.remove('side-open'); window.scrollTo(0,0);});
+$('#docList').addEventListener('click',e=>{const b=e.target.closest('[data-doc]'); if(!b)return; openDoc(b.dataset.doc);});
+function openDoc(id){ state.cur=id; save(false); showStart(false); render(); document.body.classList.remove('side-open'); window.scrollTo(0,0); }
+function createDoc(title){ const d=newDoc(); if(title)d.title=title; state.docs.push(d); state.cur=d.id; mode='edit'; save(); showStart(false); render(); document.body.classList.remove('side-open'); window.scrollTo(0,0); const t=$('.h-title'); if(t){ t.focus(); if(title&&t.setSelectionRange){ const n=t.value.length; t.setSelectionRange(n,n); } } }
 $('#search').addEventListener('input',renderSidebar);
-$('#newDoc').onclick=()=>{const d=newDoc(); state.docs.push(d); state.cur=d.id; mode='edit'; save(); render(); document.body.classList.remove('side-open'); $('.h-title').focus();};
+$('#newDoc').onclick=()=>createDoc('');
+/* Tela inicial dos esboços (estilo "nova conversa"): aparece ao abrir o app e ao tocar em "Esboços" */
+var ST={on:false};
+function showStart(on){
+  ST.on=on; document.body.classList.toggle('start-open',on); $('#startView').hidden=!on;
+  if(!on)return;
+  const h=new Date().getHours(); $('#stHello').innerHTML=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+'!<br> O que vamos preparar hoje?';
+  $('#stNewTitle').value=''; $('#stSearch').value=''; renderStart(); window.scrollTo(0,0);
+}
+function renderStart(){
+  if(!ST||!ST.on)return;
+  const q=$('#stSearch').value.trim().toLowerCase();
+  const all=[...state.docs].sort((a,b)=>b.updated-a.updated), docs=all.filter(d=>!q||docText(d).includes(q));
+  $('#stOr').hidden=$('#stSearch').hidden=!all.length;
+  $('#stList').innerHTML=docs.map(d=>{const p=pendCount(d);
+    return `<button class="st-doc" data-st-doc="${d.id}"><b>${esc(d.title)||'Sem título'}</b><small>${[fmtDate(d.data),d.serie].filter(Boolean).map(esc).join(' · ')||'—'}</small>${p?`<span class="badge" title="Pendências abertas">${p}</span>`:''}</button>`;}).join('')
+    ||(all.length?'<p class="empty">Nenhum esboço encontrado.</p>':'');
+}
+$('#stNewForm').onsubmit=e=>{ e.preventDefault(); createDoc($('#stNewTitle').value.trim()); };
+$('#stSearch').addEventListener('input',renderStart);
+$('#stList').addEventListener('click',e=>{ const b=e.target.closest('[data-st-doc]'); if(b)openDoc(b.dataset.stDoc); });
 $('#dupDoc').onclick=()=>{const c=clone(cur()); c.id=uid(); c.title=(c.title||'Sem título')+' (cópia)'; c.blocks.forEach(b=>{b.id=uid(); if(b.items)b.items.forEach(i=>i.id=uid());}); state.docs.push(c); state.cur=c.id; save(); render();};
 $('#delDoc').onclick=()=>{
   const d=cur(); if(!confirm(`Excluir o esboço "${d.title||'Sem título'}"? Isso não pode ser desfeito (a não ser que você tenha um backup).`))return;
@@ -1315,7 +1414,12 @@ function setCollapsed(v){ document.body.classList.toggle('sb-collapsed',v); try{
 try{ if(localStorage.getItem(SBKEY)==='1')setCollapsed(true); }catch(_){}
 $('#sideToggle').onclick=()=>{ if(isMobile())document.body.classList.toggle('side-open'); else setCollapsed(!document.body.classList.contains('sb-collapsed')); };
 $('#sbCollapse').onclick=()=>{ if(isMobile())document.body.classList.remove('side-open'); else setCollapsed(!document.body.classList.contains('sb-collapsed')); };
-$('#navDocs').onclick=e=>{ e.preventDefault(); hidePage(); const d=$('#secDocs'); if(document.body.classList.contains('sb-collapsed'))setCollapsed(false); d.open=true; $('#search').focus(); };
+// "Esboços" (no topo ou na lateral) volta à tela inicial: criar um novo ou escolher um existente
+$$('.nav-docs').forEach(a=>a.onclick=e=>{ e.preventDefault(); hidePage(); showStart(true); document.body.classList.remove('side-open'); });
+// "Opções": no computador fica sempre aberta (os menus aparecem direto na lateral); no celular começa fechada
+const mqMobile=matchMedia('(max-width:820px)');
+const syncOpts=()=>{ $('#sbOpts').open=!mqMobile.matches; };
+syncOpts(); mqMobile.addEventListener('change',syncOpts);
 // Com a barra recolhida, clicar num ícone abre a barra já na seção escolhida
 $$('.sb-sec > summary').forEach(sm=>sm.addEventListener('click',e=>{
   if(document.body.classList.contains('sb-collapsed')&&!isMobile()){ e.preventDefault(); setCollapsed(false); sm.parentElement.open=true; }
@@ -2334,13 +2438,13 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.17';
+const APP_VERSION='1.18';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
   const on=!!PAGES[p];
   document.body.classList.toggle('page-open',on); $('#pageView').hidden=!on;
-  $$('.sb-nav a').forEach(a=>a.classList.toggle('on',on?a.dataset.page===p:a.id==='navDocs'));
+  $$('.sb-nav a,.top-nav a').forEach(a=>a.classList.toggle('on',on?a.dataset.page===p:a.classList.contains('nav-docs')));
   if(!on)return;
   const fr=$('#pageFrame'), url=PAGES[p]+'?v='+APP_VERSION+(anchor?'#'+anchor:'');
   if(fr.dataset.url!==url){ fr.dataset.url=url; fr.src=url; }
@@ -2355,6 +2459,7 @@ $('#newDoc').addEventListener('click',hidePage);
 $('#bibleBtn').addEventListener('click',hidePage);
 let firstPage=null;
 try{ if(FIRST_RUN&&!location.hash&&!localStorage.getItem('sal-inicio-visto')){ firstPage='inicio'; try{history.replaceState(null,'','#inicio');}catch(_){} } localStorage.setItem('sal-inicio-visto','1'); }catch(_){}
+showStart(true);
 route(firstPage||undefined);
 
 /* ================= Aplicativo (PWA) ================= */
@@ -2378,6 +2483,9 @@ let installEvt=null;
 if(!isStandalone()&&isIOS)$('#navInstall').hidden=false;   // no iPhone o botão leva às instruções
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; if(!isStandalone())$('#navInstall').hidden=false; });
 window.addEventListener('appinstalled',()=>{ installEvt=null; $('#navInstall').hidden=true; setStatus('Aplicativo instalado ✓'); });
+new MutationObserver(()=>{ $('.top-nav .nav-install').hidden=$('#navInstall').hidden; }).observe($('#navInstall'),{attributes:true,attributeFilter:['hidden']});
+$('.top-nav .nav-install').hidden=$('#navInstall').hidden;
+$('.top-nav .nav-install').onclick=e=>{ e.preventDefault(); $('#navInstall').click(); };
 window.salCanInstall=()=>!$('#navInstall').hidden; window.salInstall=()=>$('#navInstall').click();
 $('#navInstall').onclick=async e=>{
   e.preventDefault();
