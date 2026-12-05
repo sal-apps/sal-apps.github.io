@@ -742,7 +742,7 @@ const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d&&m&&y?`${d}/
 const TYPES={section:'Seção',text:'Texto',verse:'Versículo',note:'Anotação',checklist:'Pendências'};
 const ICON={section:'§',text:'¶',verse:'❝',note:'✎',checklist:'☑'};
 const KINDS={intro:'Introdução',ponto:'Ponto',ilustracao:'Ilustração',aplicacao:'Aplicação',conclusao:'Conclusão',apelo:'Apelo'};
-const VERSOES=['NVI','NVT','ARA','ARC','NAA','ACF','KJA','NTLH','NBV','OL','BLT','BLIVRE','Outra'];
+const VERSOES=['NVI','NVT','ARA','ARC','NAA','ACF','KJA','NTLH','TB','NBV','OL','BLT','BLIVRE','Outra'];
 const COLORS=['yellow','blue','green','pink'];
 const PH={text:'Escreva aqui o desenvolvimento, explicação, ilustração…',verse:'Cole ou digite o texto do versículo',note:'Anotação pessoal, lembrete, ideia para falar…'};
 
@@ -2012,7 +2012,19 @@ const BIBLE_SRC={
   blt:{nome:'Bíblia Livre Para Todos (BLT)',sigla:'BLT',yv:3254,baixar:true,
     attr:'Bíblia Livre Para Todos — Dr. Jonathan Gallagher. Licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">Creative Commons Atribuição-CompartilhaIgual 4.0</a>.'}
 };
-const srcAttr=k=>{const s=BIBLE_SRC[k]; return (s.copyTxt?esc(s.copyTxt).replace(/\n/g,' '):s.attr)+(s.biblica?BIBLICA_LINK:'');};
+// Traduções da Sociedade Bíblica do Brasil via API.Bible (licença não comercial, só leitura online).
+// A chave fica no intermediário (proxy/apibible-worker.js). Sem AB_PROXY, estas versões não aparecem.
+const AB_PROXY='https://curly-dawn-89ff.suportesalapp.workers.dev';
+const SBB_LINK=' — <a href="https://www.sbb.org.br" target="_blank" rel="noopener">Sociedade Bíblica do Brasil</a>';
+const SBB_SRC={
+  ara:{nome:'Almeida Revista e Atualizada (ARA)',sigla:'ARA',ab:'afc24de218ef6e38-01',attr:'Almeida Revista e Atualizada, © Sociedade Bíblica do Brasil. Todos os direitos reservados. Texto via API.Bible.'},
+  arc:{nome:'Almeida Revista e Corrigida (ARC)',sigla:'ARC',ab:'3129f41d6c0103b0-01',attr:'Almeida Revista e Corrigida, © Sociedade Bíblica do Brasil. Todos os direitos reservados. Texto via API.Bible.'},
+  naa:{nome:'Nova Almeida Atualizada (NAA)',sigla:'NAA',ab:'1368c5774fbd64c0-01',attr:'Nova Almeida Atualizada, © Sociedade Bíblica do Brasil. Todos os direitos reservados. Texto via API.Bible.'},
+  ntlh:{nome:'Nova Tradução na Linguagem de Hoje (NTLH)',sigla:'NTLH',ab:'acef2bc597c450a1-01',attr:'Nova Tradução na Linguagem de Hoje, © Sociedade Bíblica do Brasil. Todos os direitos reservados. Texto via API.Bible.'},
+  tb:{nome:'Tradução Brasileira (TB)',sigla:'TB',ab:'75a75f8742d7f40f-01',attr:'Tradução Brasileira, Sociedade Bíblica do Brasil. Texto via API.Bible.'}
+};
+if(AB_PROXY)Object.assign(BIBLE_SRC,SBB_SRC);
+const srcAttr=k=>{const s=BIBLE_SRC[k]; return (s.copyTxt?esc(s.copyTxt).replace(/\n/g,' '):s.attr)+(s.biblica?BIBLICA_LINK:'')+(s.ab?SBB_LINK:'');};
 const BBKEY='esbocos-biblia';
 const BB={src:'blivre',book:'JHN',ch:1,sel:[],tab:'ler',cache:{},missing:false,q:''};
 try{Object.assign(BB,JSON.parse(localStorage.getItem(BBKEY))||{});BB.sel=[];}catch(_){}
@@ -2062,6 +2074,38 @@ function yvParse(html){
   out.pre=out.pre.replace(/\s+/g,' ').trim();
   return out;
 }
+/* ---- Texto da API.Bible (pelo intermediário) ---- */
+// FUMS: relatório de uso exigido pela API.Bible em apps web. Só carrega quando uma dessas versões é aberta.
+window.fums=window.fums||function(){(window.fumsData=window.fumsData||[]).push(arguments);};
+let fumsLoaded=false;
+const fumsTrack=t=>{ if(!t)return; if(!fumsLoaded){fumsLoaded=true; const s=document.createElement('script'); s.src='https://pkg.api.bible/fumsV3.min.js'; s.async=true; document.head.appendChild(s);} try{window.fums('trackView',t);}catch(_){} };
+const abFetch=async path=>{ const r=await fetch(AB_PROXY.replace(/\/$/,'')+'/'+path,{headers:{'Accept':'application/json'}}); if(!r.ok)throw Object.assign(new Error('ab'),{code:r.status}); const j=await r.json(); fumsTrack(j.meta&&j.meta.fumsToken); return j; };
+// Converte o capítulo (formato JSON da API.Bible) em versículos, títulos e notas (sem alterar o texto)
+function abParse(content){
+  const out={v:[],h:{},n:{},pre:''}; let cur=0;
+  const txt=n=>n.type==='text'?(n.text||''):n.name==='note'?'':(n.items||[]).map(txt).join('');
+  const add=(t,vid)=>{ if(vid){const k=parseInt(String(vid).split('.').pop(),10); if(k)cur=k;} if(!t)return; if(cur===0){out.pre+=t;return;} out.v[cur-1]=(out.v[cur-1]||'')+t; };
+  const head=(t,r)=>{ t=t.replace(/\s+/g,' ').trim(); if(!t)return; const k=cur+1; (out.h[k]=out.h[k]||[]).push({t,r}); };
+  const walk=nodes=>{
+    for(const el of nodes||[]){
+      if(el.type==='text'){ add(el.text,el.attrs&&el.attrs.verseId); continue; }
+      const st=(el.attrs&&el.attrs.style)||'';
+      if(el.name==='verse'){ const k=parseInt(el.attrs&&el.attrs.number,10); if(k)cur=k; continue; }
+      if(el.name==='note'){ if(st!=='f')continue; const t=(el.items||[]).filter(i=>!(i.attrs&&i.attrs.style==='fr')).map(i=>i.type==='text'?(i.text||''):(i.items||[]).map(txt).join('')).join('').replace(/\s+/g,' ').trim(); if(t)(out.n[cur]=out.n[cur]||[]).push(t); continue; }
+      if(el.name==='para'){
+        if(st==='cl'||st==='c')continue;
+        if(/^(s\d?|ms\d?|qa|sp)$/.test(st)){ head(txt(el),false); continue; }
+        if(/^(r|mr|sr)$/.test(st)){ head(txt(el),true); continue; }
+        if(st==='d'&&cur===0){ out.pre+=txt(el)+' '; continue; }
+      }
+      walk(el.items); if(el.name==='para')add(' ');
+    }
+  };
+  walk(Array.isArray(content)?content:[]);
+  out.v=Array.from({length:out.v.length},(_,i)=>(out.v[i]||'').replace(/\s+/g,' ').trim());
+  out.pre=out.pre.replace(/\s+/g,' ').trim();
+  return out;
+}
 /* ---- Versões baixadas (IndexedDB) ---- */
 const BDB=(()=>{ let p=null; const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('sal-biblias',1);r.onupgradeneeded=()=>r.result.createObjectStore('cap');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
   const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('cap',mode);const st=t.objectStore('cap');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);});};
@@ -2075,6 +2119,11 @@ const YV_MEM=[]; const memGet=k=>{const x=YV_MEM.find(m=>m.k===k);return x&&x.d;
 // Capítulo em formato único: {v:[...], h:{}, n:{}, pre:''}
 async function loadChapter(src,book,ch){
   const S=BIBLE_SRC[src];
+  if(S.ab){ const k=src+'/'+book+'.'+ch, m=memGet(k); if(m)return m;
+    const j=await abFetch(`bibles/${S.ab}/chapters/${book}.${ch}?content-type=json&include-notes=true&include-titles=true&include-chapter-numbers=false&include-verse-numbers=true&include-verse-spans=false`);
+    const dd=j.data||{}, d=abParse(dd.content); memPut(k,d);
+    const c=String(dd.copyright||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim(); if(c&&S.copyTxt!==c){ S.copyTxt=c; if(BB.src===src)$('#bbAttr').innerHTML=bbFootHTML(); }
+    return d; }
   if(!S.yv){ const data=await loadBook(src,book); return{v:(data.c||[])[ch-1]||[],h:{},n:{},pre:''}; }
   const k=src+'/'+book+'.'+ch;
   if(S.baixar&&isDownloaded(src)){ const d=await BDB.get(k).catch(()=>null); if(d)return d; }
@@ -2104,7 +2153,7 @@ function bbFootHTML(){
     if(DL&&DL.src===BB.src) h+=`<div class="bb-dl">Baixando… ${DL.done}/${DL.total} capítulos <button data-dl="stop">Parar</button></div>`;
     else if(isDownloaded(BB.src)) h+=`<div class="bb-dl">✓ Baixada neste aparelho (funciona sem internet) <button data-dl="del">Remover</button></div>`;
     else h+=`<div class="bb-dl"><button data-dl="get">⬇ Baixar versão</button> para ler e buscar sem internet</div>`;
-  } else if(S.yv) h+=`<div class="bb-dl">Leitura online — esta versão não pode ser baixada (exigência da editora).</div>`;
+  } else if(S.yv||S.ab) h+=`<div class="bb-dl">Leitura online — esta versão não pode ser baixada (exigência da editora).</div>`;
   return h;
 }
 async function bbDownload(src){
@@ -2152,7 +2201,9 @@ async function bbRender(){
       (notes.length?`<div class="bb-notes"><b>Notas</b>${notes.map(([k,t],i)=>`<p id="bbn${i+1}"><sup>${i+1}</sup> ${BB.ch}:${k} — ${esc(t)}</p>`).join('')}</div>`:'');
     const first=body.querySelector('.bv.sel'); if(first)first.scrollIntoView({block:'center'}); else body.scrollTop=0;
   }catch(e){
-    body.innerHTML=BIBLE_SRC[BB.src].yv
+    body.innerHTML=BIBLE_SRC[BB.src].ab
+      ?'<p class="bb-msg"><b>Não consegui carregar este capítulo.</b><br>Esta versão precisa de internet. A Bíblia Livre (BLIVRE) funciona sem internet.</p>'
+      :BIBLE_SRC[BB.src].yv
       ?'<p class="bb-msg"><b>Não consegui carregar este capítulo.</b><br>Esta versão precisa de internet'+(BIBLE_SRC[BB.src].baixar?' (ou baixe a versão para usar sem internet)':'')+'. A Bíblia Livre (BLIVRE) funciona sem internet.</p>'
       :e.code===404||e.message==='missing'
       ?'<p class="bb-msg"><b>O texto desta tradução ainda não foi instalado no site.</b><br>Assim que o arquivo da Bíblia Livre for adicionado, a leitura aparece aqui.</p>'
@@ -2225,7 +2276,19 @@ async function bbDoSearch(q){
   const S=BIBLE_SRC[BB.src];
   if(S.yv&&!isDownloaded(BB.src)){ res.innerHTML=`<p class="bb-msg"><b>A busca precisa do texto completo no aparelho.</b><br>${S.baixar?'Toque em <b>⬇ Baixar versão</b> no rodapé para buscar nesta tradução.':'Esta versão é só para leitura online. Para buscar, troque para a Bíblia Livre (BLIVRE) ou para uma versão baixada.'}</p>`; return; }
   const hits=[]; let done=0;
-  try{
+  if(S.ab){ // busca online na API.Bible (até 300 resultados, em ordem bíblica)
+    res.innerHTML='<p class="bb-msg">Procurando…</p>';
+    try{
+      for(let off=0;off<300;off+=100){
+        const j=await abFetch(`bibles/${S.ab}/search?query=${encodeURIComponent(q.trim())}&limit=100&offset=${off}&sort=canonical`);
+        const vs=(j.data&&j.data.verses)||[];
+        vs.forEach(x=>{ const [code,ch,v]=String(x.id||'').split('.'); if(BOOK[code]&&+ch&&+v)hits.push({code,ch:+ch,v:+v,t:String(x.text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}); });
+        if(vs.length<100||BB.q!==q)break;
+      }
+    }catch(e){ res.innerHTML='<p class="bb-msg"><b>Não consegui buscar agora.</b> Esta versão precisa de internet.</p>'; return; }
+    if(BB.q!==q)return;
+  }
+  else try{
     for(const [code] of BOOKS){
       const data=await loadBook(BB.src,code); done++;
       if(done%8===0)res.innerHTML=`<p class="bb-msg">Procurando… ${done}/66 livros</p>`;
@@ -2235,7 +2298,7 @@ async function bbDoSearch(q){
   }catch(e){ res.innerHTML='<p class="bb-msg"><b>Não consegui carregar a Bíblia para buscar.</b> Verifique a internet ou se o texto já foi instalado.</p>'; return; }
   const re=new RegExp('('+terms.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
   const hl=t=>{ const n=normTxt(t); let out='',last=0; n.replace(re,(m,_g,off)=>{out+=esc(t.slice(last,off))+'<mark>'+esc(t.slice(off,off+m.length))+'</mark>';last=off+m.length;return m;}); return out+esc(t.slice(last)); };
-  res.innerHTML=(hits.length?`<p class="bb-msg">${hits.length>=300?'Mais de 300':hits.length} resultado(s)</p>`:'<p class="bb-msg">Nenhum resultado.</p>')+
+  res.innerHTML=(hits.length?`<p class="bb-msg">${hits.length>=300?'300 primeiros':hits.length} resultado(s)</p>`:'<p class="bb-msg">Nenhum resultado.</p>')+
     hits.map(h=>`<div class="bb-res" data-go="${h.code}|${h.ch}|${h.v}"><b>${esc(BOOK[h.code].n)} ${h.ch}:${h.v}</b>${hl(h.t)}</div>`).join('');
 }
 // eventos
@@ -2271,7 +2334,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.16';
+const APP_VERSION='1.17';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
