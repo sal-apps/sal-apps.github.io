@@ -230,6 +230,16 @@ textarea.auto{display:block;resize:none;overflow:hidden;white-space:pre-wrap;ove
 .sec-sub{display:block;width:100%;border:0;background:none;outline:none;font-family:var(--serif);font-style:italic;color:var(--muted);font-size:16px;line-height:1.45;padding:6px 0 0;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word}
 .sec-title::placeholder,.sec-sub::placeholder{color:var(--ph)}
 .block.t-section{margin-top:18px}
+/* Tópico: divisória maior, agrupa os pontos (1.1, 1.2…) */
+.block.k-topico{margin-top:30px;border-top:3px solid var(--gold);padding-top:14px}
+.block.k-topico .sec-row select{background:var(--gold);color:#fff}
+.block.k-topico .sec-num{font-size:20px;color:var(--gold-deep)}
+.block.k-topico .sec-title{font-size:30px;border-bottom-width:2px;border-bottom-color:var(--gold)}
+.r-sec.r-topico{margin-top:46px;padding-top:14px;border-top:3px solid var(--gold)}
+.r-sec.r-topico small{font-size:calc(12.5px*var(--fs))}
+.r-sec.r-topico h2{font-size:calc(33px*var(--fs));border-bottom:2px solid var(--gold)}
+.outline li.top{font-weight:600;margin-top:6px}
+.outline li.sub{padding-left:14px}
 
 /* Versículo */
 .verse{background:linear-gradient(180deg,var(--verse1),var(--verse2));border:1px solid var(--gold-mid);border-left:5px solid var(--gold);border-radius:4px 10px 10px 4px;padding:14px 18px 16px;position:relative}
@@ -817,7 +827,7 @@ const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d&&m&&y?`${d}/
 
 const TYPES={section:'Seção',text:'Texto',verse:'Versículo',note:'Anotação',checklist:'Pendências'};
 const ICON={section:'§',text:'¶',verse:'❝',note:'✎',checklist:'☑'};
-const KINDS={intro:'Introdução',ponto:'Ponto',ilustracao:'Ilustração',aplicacao:'Aplicação',conclusao:'Conclusão',apelo:'Apelo'};
+const KINDS={intro:'Introdução',topico:'Tópico',ponto:'Ponto',ilustracao:'Ilustração',aplicacao:'Aplicação',conclusao:'Conclusão',apelo:'Apelo'};
 const VERSOES=['NVI','NVT','ARA','ARC','NAA','ACF','KJA','NTLH','TB','NBV','OL','BLT','BLIVRE','Outra'];
 const COLORS=['yellow','blue','green','pink'];
 const PH={text:'Escreva aqui o desenvolvimento, explicação, ilustração…',verse:'Cole ou digite o texto do versículo',note:'Anotação pessoal, lembrete, ideia para falar…'};
@@ -1050,7 +1060,7 @@ function readHeadHTML(d){
 }
 
 /* ================= Render: blocos (edição) ================= */
-function sectionLabel(b,n){return b.kind==='ponto'?`Ponto ${n}`:KINDS[b.kind]||'Seção';}
+function sectionLabel(b,n){return b.kind==='ponto'?`Ponto ${n}`:b.kind==='topico'?`Tópico ${n}`:KINDS[b.kind]||'Seção';}
 function tools(b){
   return `<div class="b-tools"><span class="grip" title="Arraste para mover">⋮⋮</span><span class="b-type">${ICON[b.type]} ${TYPES[b.type]}</span>
     <span class="sp"></span><button data-act="up" title="Subir">↑</button><button data-act="down" title="Descer">↓</button>
@@ -1064,8 +1074,8 @@ function editBlockHTML(b,n){
   let inner='';
   if(b.type==='section'){
     inner=`<div class="sec-row"><select data-f="kind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${b.kind===k?'selected':''}>${v}</option>`).join('')}</select>
-      ${b.kind==='ponto'?`<span class="sec-num">${n}</span>`:''}</div>
-      <textarea class="sec-title auto nl" data-f="title" rows="1" placeholder="${b.kind==='ponto'?'Título do ponto':'Título (opcional)'}">${esc(b.title)}</textarea>
+      ${b.kind==='ponto'||b.kind==='topico'?`<span class="sec-num">${n}</span>`:''}</div>
+      <textarea class="sec-title auto nl" data-f="title" rows="1" placeholder="${b.kind==='ponto'?'Título do ponto':b.kind==='topico'?'Título do tópico':'Título (opcional)'}">${esc(b.title)}</textarea>
       <textarea class="sec-sub auto nl" data-f="sub" rows="1" placeholder="Frase de apoio (opcional)">${esc(b.sub)}</textarea>`;
   }else if(b.type==='text'){
     inner=`<div class="ed" contenteditable="true" data-f="html" data-ph="${PH.text}">${b.html||''}</div>`;
@@ -1083,7 +1093,7 @@ function editBlockHTML(b,n){
       <span class="ck-count">${ok}/${tot}</span></div><div class="prog"><i style="width:${tot?ok/tot*100:0}%"></i></div>
       <ul>${b.items.map(itemHTML).join('')}</ul><button class="add-item" data-act="additem">+ adicionar item</button></div>`;
   }
-  return `<div class="block t-${b.type}" data-id="${b.id}">${tools(b)}${inner}</div>`;
+  return `<div class="block t-${b.type}${b.type==='section'&&b.kind==='topico'?' k-topico':''}" data-id="${b.id}">${tools(b)}${inner}</div>`;
 }
 function insHTML(i){
   return `<div class="ins" data-at="${i}"><button class="plus" data-act="insopen" title="Inserir bloco aqui">+</button>
@@ -1094,7 +1104,7 @@ function insHTML(i){
 function readBlockHTML(b,n){
   const v=state.view;
   if(b.type==='section'){
-    return `<div class="r-sec"><small>${sectionLabel(b,n)}</small>${b.title?`<h2>${esc(b.title)}</h2>`:''}${b.sub?`<p>${esc(b.sub)}</p>`:''}</div>`;
+    return `<div class="r-sec${b.kind==='topico'?' r-topico':''}"><small>${sectionLabel(b,n)}</small>${b.title?`<h2>${esc(b.title)}</h2>`:''}${b.sub?`<p>${esc(b.sub)}</p>`:''}</div>`;
   }
   if(b.type==='text') return strip(b.html).trim()?`<div class="r-text">${b.html}</div>`:'';
   if(b.type==='verse'){
@@ -1111,7 +1121,7 @@ function readBlockHTML(b,n){
   return '';
 }
 
-function numbering(){let n=0;const m={};cur().blocks.forEach(b=>{if(b.type==='section'&&b.kind==='ponto')m[b.id]=++n;});return m;}
+function numbering(){let t=0,p=0;const m={};cur().blocks.forEach(b=>{if(b.type!=='section')return; if(b.kind==='topico'){m[b.id]=String(++t);p=0;} else if(b.kind==='ponto'){p++; m[b.id]=t?`${t}.${p}`:String(p);}});return m;}
 
 function renderBlocks(){
   const d=cur(), nums=numbering(), el=$('#blocks');
@@ -1158,7 +1168,7 @@ function renderSidebar(){
    mensagens já ministradas, se ajusta ao seu ritmo (mediana entre duração real e estimativa). */
 const countWords=h=>strip(h||'').split(/\s+/).filter(Boolean).length;
 const FALA_WPM=130;
-const SEC_BASE={intro:1.5,ponto:2,ilustracao:1,aplicacao:1,conclusao:1.5,apelo:1.5};
+const SEC_BASE={intro:1.5,topico:.5,ponto:2,ilustracao:1,aplicacao:1,conclusao:1.5,apelo:1.5};
 function blockMinutes(b){
   if(b.type==='section')return (SEC_BASE[b.kind]||1.5)+countWords((b.title||'')+' '+(b.sub||''))/FALA_WPM*2;
   if(b.type==='text')return countWords(b.html)/FALA_WPM*3;       // tópicos escritos se expandem ao ministrar
@@ -1190,20 +1200,27 @@ function renderPanel(){
     if(['text','verse'].includes(b.type))words+=countWords(b.html);
     if(b.type==='section')words+=countWords((b.title||'')+' '+(b.sub||''));
   });
-  const pts=Object.keys(nums).length, p=pendCount(d);
+  const pts=d.blocks.filter(b=>b.type==='section'&&b.kind==='ponto').length, tops=d.blocks.filter(b=>b.type==='section'&&b.kind==='topico').length, p=pendCount(d);
   const T=timePlan(d), est=T.est;
-  $('#stats').innerHTML=`<div class="stat"><b>${pts}</b><small>pontos</small></div><div class="stat"><b>${verses}</b><small>versículos</small></div>
+  $('#stats').innerHTML=`<div class="stat"><b>${pts}</b><small>${tops?`pontos em ${tops} ${tops>1?'tópicos':'tópico'}`:'pontos'}</small></div><div class="stat"><b>${verses}</b><small>versículos</small></div>
     <div class="stat"><b>${est?'≈'+est+' min':'—'}</b><small>${T.n?'estimativa no seu ritmo':'estimativa de ministração'}</small></div><div class="stat"><b>${words}</b><small>palavras no esboço</small></div>`;
   let hint='';
   if(d.durPlan&&est){const df=est-d.durPlan; hint=Math.abs(df)<=Math.max(2,d.durPlan*.1)?`Estimativa <b>dentro do planejado</b>.`:df>0?`Estimativa <b>${df} min acima</b> do planejado: talvez valha enxugar.`:`Estimativa <b>${-df} min abaixo</b> do planejado: há espaço para desenvolver.`;}
   hint+=(hint?' ':'')+(T.n?`Ajustada pelo seu ritmo em ${T.n} ${T.n>1?'mensagens':'mensagem'}.`:'Depois de ministrar, anote quanto durou: a estimativa passa a seguir o seu ritmo.');
   $('#timeHint').innerHTML=hint;
 
-  const out=[];
+  // Tópico agrupa as seções seguintes até o próximo tópico (ou Introdução/Conclusão/Apelo); o tempo do tópico soma o grupo
+  const out=[], topMin={}; let inTop=null;
+  d.blocks.forEach(b=>{ if(b.type!=='section')return; if(b.kind==='topico')inTop=b.id; else if(['intro','conclusao','apelo'].includes(b.kind))inTop=null;
+    if(inTop)topMin[inTop]=(topMin[inTop]||0)+(T.sec[b.id]||0); });
+  inTop=null;
   d.blocks.forEach(b=>{
-    const tm=T.sec[b.id]?`<em class="tm">~${T.sec[b.id]} min</em>`:'';
-    if(b.type==='section')out.push(`<li data-go="${b.id}">${tm}<small>${sectionLabel(b,nums[b.id])}</small>${esc(b.title)||'<span class="empty">sem título</span>'}</li>`);
-    if(b.type==='verse'&&b.ref)out.push(`<li class="v" data-go="${b.id}">❝ ${esc(b.ref)}</li>`);
+    if(b.type==='section'){ if(b.kind==='topico')inTop=b.id; else if(['intro','conclusao','apelo'].includes(b.kind))inTop=null; }
+    const sub=inTop&&!(b.type==='section'&&b.kind==='topico')?' sub':'';
+    const mins=b.type==='section'&&b.kind==='topico'?topMin[b.id]:T.sec[b.id];
+    const tm=mins?`<em class="tm">~${mins} min</em>`:'';
+    if(b.type==='section')out.push(`<li class="${b.kind==='topico'?'top':''}${sub}" data-go="${b.id}">${tm}<small>${sectionLabel(b,nums[b.id])}</small>${esc(b.title)||'<span class="empty">sem título</span>'}</li>`);
+    if(b.type==='verse'&&b.ref)out.push(`<li class="v${sub}" data-go="${b.id}">❝ ${esc(b.ref)}</li>`);
   });
   $('#outline').innerHTML=out.join('')||'<li class="empty">Adicione seções ao esboço.</li>';
 
@@ -1606,8 +1623,9 @@ function buildDocx(){
   // Blocos
   d.blocks.forEach(b=>{
     if(b.type==='section'){
-      B.push(wPara([{t:sectionLabel(b,nums[b.id]),caps:true,b:true,sz:17,color:GOLDD,spacing:30,font:'Calibri'}],{before:360,after:40,keepNext:true}));
-      if(b.title)B.push(wPara([{t:b.title,sz:34}],{after:80,keepNext:true,bdr:`<w:bottom w:val="single" w:sz="4" w:space="4" w:color="E4DAC7"/>`}));
+      const TOP=b.kind==='topico';
+      B.push(wPara([{t:sectionLabel(b,nums[b.id]),caps:true,b:true,sz:TOP?20:17,color:GOLDD,spacing:30,font:'Calibri'}],{before:TOP?480:360,after:40,keepNext:true,...(TOP?{bdr:`<w:top w:val="single" w:sz="18" w:space="8" w:color="${GOLD}"/>`}:{})}));
+      if(b.title)B.push(wPara([{t:b.title,sz:TOP?40:34}],{after:80,keepNext:true,bdr:`<w:bottom w:val="single" w:sz="${TOP?8:4}" w:space="4" w:color="${TOP?GOLD:'E4DAC7'}"/>`}));
       if(b.sub)B.push(wPara([{t:b.sub,i:true,color:MUTED,sz:24}],{after:120,keepNext:true}));
     }
     if(b.type==='text'&&strip(b.html).trim())B.push(richParas(b.html,{sz:24},{after:120,line:336}));
@@ -2480,7 +2498,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.20';
+const APP_VERSION='1.21';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
