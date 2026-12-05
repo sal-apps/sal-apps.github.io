@@ -116,6 +116,33 @@ details.menu summary::-webkit-details-marker{display:none}
 .modal-box .opt:hover{border-color:var(--gold);background:var(--tint)}
 .modal-box .opt b{display:block;font-size:14.5px}
 .modal-box .opt small{color:var(--muted);font-size:12.5px}
+/* Configurar exportação */
+.modal-box.exp-box{max-width:760px;max-height:calc(100vh - 32px);overflow:auto}
+.exp-top{display:flex;align-items:center;justify-content:space-between}
+.exp-x{background:none;border:0;font-size:18px;color:var(--muted);padding:4px 8px;border-radius:8px}
+.exp-x:hover{background:var(--tint);color:var(--ink)}
+.exp-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 14px}
+.exp-presets button{text-align:left;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.exp-presets button:hover{border-color:var(--gold)}
+.exp-presets button.on{border-color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold)}
+.exp-presets b{display:block;font-size:13.5px}
+.exp-presets small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;margin-top:2px}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.exp-grid fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0;display:grid;gap:9px;align-content:start}
+.exp-grid legend{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold-deep);font-weight:700;padding:0 4px}
+.exp-grid .exp-inc{grid-column:1 / -1}
+.exp-grid label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+.exp-grid label.xck{justify-content:flex-start}
+.exp-grid select{border:1px solid var(--line2);border-radius:7px;background:var(--field);padding:4px 6px;font-size:13.5px}
+.exp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+.exp-seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.exp-seg button{background:var(--field);border:0;border-left:1px solid var(--line2);padding:5px 10px;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.exp-seg button:first-child{border-left:0}
+.exp-seg button.on{background:var(--gold);color:#fff}
+.exp-cks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 10px}
+.exp-foot{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.exp-foot .sp{flex:1}
+@media (max-width:640px){.exp-presets{grid-template-columns:1fr 1fr}.exp-grid{grid-template-columns:1fr}.exp-cks{grid-template-columns:1fr 1fr}.exp-row{flex-wrap:wrap}}
 .modal-box .later{background:none;border:0;color:var(--muted);padding:6px 0 0;width:100%;text-align:center}
 .main-menu{min-width:310px;max-height:calc(100vh - 80px);overflow:auto}
 .main-menu .themes,.main-menu .pals,.main-menu .pal-name{margin-left:8px;margin-right:8px}
@@ -624,6 +651,47 @@ body.bible-open .panel{display:none}
 
 <div class="upd" id="updBar" hidden><span>✨ Nova versão disponível · <a href="#novidades" style="color:inherit">ver novidades</a></span><button id="updBtn">Atualizar</button></div>
 
+<div class="modal" id="expModal" hidden>
+  <div class="modal-box exp-box" role="dialog" aria-labelledby="expTitle">
+    <div class="exp-top"><h2 id="expTitle">Configurar exportação</h2><button class="exp-x" id="expClose" title="Fechar">✕</button></div>
+    <p>Vale para o <b>Word</b> e o <b>PDF</b> de todos os esboços. Papel A4. <span class="exp-custom" id="expCustom" hidden>· Modelo: <b>personalizado</b></span></p>
+    <div class="exp-presets" id="expPresets"></div>
+    <div class="exp-grid">
+      <fieldset><legend>Texto</legend>
+        <label>Tamanho da letra <select data-x="fs"></select></label>
+        <div class="exp-row"><span>Espaçamento</span><div class="exp-seg" data-x="sp"></div></div>
+        <div class="exp-row"><span>Título</span><div class="exp-seg" data-x="title"></div></div>
+        <label>Fonte <select data-x="font"></select></label>
+      </fieldset>
+      <fieldset><legend>Página</legend>
+        <div class="exp-row"><span>Margens</span><div class="exp-seg" data-x="margin"></div></div>
+        <label class="xck"><input type="checkbox" data-x="pageNum"> Número de página no rodapé</label>
+        <div class="exp-row"><span>Cores</span><div class="exp-seg" data-x="color"></div></div>
+      </fieldset>
+      <fieldset class="exp-inc"><legend>O que incluir</legend>
+        <div class="exp-cks">
+          <label class="xck"><input type="checkbox" data-xm="serie"> Série</label>
+          <label class="xck"><input type="checkbox" data-xm="data"> Data</label>
+          <label class="xck"><input type="checkbox" data-xm="local"> Culto / local</label>
+          <label class="xck"><input type="checkbox" data-xm="base"> Texto-base</label>
+          <label class="xck"><input type="checkbox" data-x="ideia"> Ideia central</label>
+          <label class="xck"><input type="checkbox" data-x="sub"> Frases de apoio</label>
+          <label class="xck"><input type="checkbox" data-x="notes"> Anotações</label>
+          <label class="xck"><input type="checkbox" data-x="tasks"> Pendências</label>
+        </div>
+        <div class="exp-row"><span>Versículos</span><div class="exp-seg" data-x="verses"></div></div>
+      </fieldset>
+    </div>
+    <div class="exp-foot">
+      <button class="btn" id="expReset">Restaurar padrão</button>
+      <span class="sp"></span>
+      <button class="btn" id="expDocx">📄 Gerar Word</button>
+      <button class="btn" id="expPdf">🖨 PDF</button>
+      <button class="btn primary" id="expOk">Pronto</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="gModal" hidden>
   <div class="modal-box">
     <h2>Onde salvar no Google Drive?</h2>
@@ -671,7 +739,8 @@ body.bible-open .panel{display:none}
       <button id="mobileBtn">📱 Para o celular (.html)</button>
       <button id="exportTxt">📝 Texto simples (.txt)</button>
       <button id="printBtn" title="Ctrl+P">🖨 Imprimir / salvar PDF</button>
-      <small>Exporta o esboço aberto. Anotações e pendências seguem as opções do modo Púlpito.</small>
+      <button id="expCfgBtn">⚙️ Configurar exportação</button>
+      <small>Exporta o esboço aberto. Letra, espaçamento, cores e o que entra no Word e no PDF ficam em <b>Configurar exportação</b>.</small>
       </div>
     </details>
     <details class="sb-sec" id="secLook">
@@ -996,12 +1065,80 @@ function cleanDoc(d){
   });
   return d;
 }
+/* ================= Configuração de exportação (Word e PDF) =================
+   Uma configuração só, para todos os esboços. Fica em state.view.exp (vai junto para o Drive). Papel: sempre A4. */
+const EXP_DEF={preset:'compacto',fs:11,sp:'compacto',title:'grande',margin:'normal',font:'tema',color:'cor',pageNum:true,
+  meta:{serie:true,data:true,local:true,base:true},ideia:true,sub:true,notes:true,tasks:false,verses:'full'};
+const EXP_PRESETS={
+  compacto:{nome:'Compacto',desc:'Letra 11, pouco espaço. O padrão.',cfg:{}},
+  pulpito:{nome:'Púlpito',desc:'Letra grande para ler pregando.',cfg:{fs:14,sp:'amplo',title:'enorme'}},
+  economico:{nome:'Econômico',desc:'Tons de cinza, sem fundos, margem estreita.',cfg:{margin:'estreita',color:'cinza'}},
+  compartilhar:{nome:'Para compartilhar',desc:'Só a mensagem, sem anotações.',cfg:{fs:12,sp:'normal',notes:false,tasks:false}}
+};
+const EXP_OPTS={fs:[10,11,12,13,14,15,16],sp:['compacto','normal','amplo'],title:['medio','grande','enorme'],margin:['estreita','normal','larga'],
+  font:['tema','serif','sans'],color:['cor','cinza','pb'],verses:['full','ref']};
+const expPresetCfg=k=>{ const p=EXP_PRESETS[k]; return JSON.parse(JSON.stringify({...EXP_DEF,...p.cfg,preset:k,meta:{...EXP_DEF.meta,...(p.cfg.meta||{})}})); };
+function cleanExp(e){
+  e=e&&typeof e==='object'?e:{}; const o=expPresetCfg('compacto');
+  for(const k of Object.keys(EXP_OPTS))if(EXP_OPTS[k].includes(k==='fs'?+e[k]:e[k]))o[k]=k==='fs'?+e[k]:e[k];
+  for(const k of ['pageNum','ideia','sub','notes','tasks'])if(typeof e[k]==='boolean')o[k]=e[k];
+  if(e.meta&&typeof e.meta==='object')for(const k of Object.keys(o.meta))if(typeof e.meta[k]==='boolean')o.meta[k]=e.meta[k];
+  o.preset=expWhichPreset(o); return o;
+}
+function expWhichPreset(c){ const sig=x=>JSON.stringify({...x,preset:0}); return Object.keys(EXP_PRESETS).find(k=>sig(expPresetCfg(k))===sig(c))||'personalizado'; }
+const expCfg=()=>state.view.exp||(state.view.exp=cleanExp());
+// Medidas derivadas (em pt / mm)
+function expMetrics(c){
+  return {lh:{compacto:1.15,normal:1.3,amplo:1.5}[c.sp], gap:{compacto:3,normal:6,amplo:10}[c.sp], secK:{compacto:1,normal:1.15,amplo:1.35}[c.sp],
+    title:{medio:20,grande:25,enorme:30}[c.title]+(c.fs-11), margin:{estreita:12,normal:18,larga:28}[c.margin]};
+}
+// Folha de estilo da impressão/PDF, montada a partir da configuração
+function expPrintCSS(c){
+  const M=expMetrics(c), f=c.fs, P='body.read';
+  const fam=c.font==='serif'?'Georgia,"Times New Roman",serif':c.font==='sans'?'Calibri,Arial,sans-serif':'';
+  let css=`@page{size:A4;margin:${M.margin}mm;${c.pageNum?'@bottom-center{content:counter(page);font:8pt Arial,sans-serif;color:#8a8174}':''}}
+  ${P} .paper{padding:0}
+  ${P} .r-head h1{font-size:${M.title}pt;font-weight:700;line-height:1.15;margin:0 0 5pt;padding-bottom:6pt;border-bottom:2.5pt solid var(--gold);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  ${P} .r-meta{font-size:${f-2}pt;gap:2pt 12pt}
+  ${P} .r-idea{margin:8pt 0 0;padding:6pt 10pt;font-size:${f+.5}pt;line-height:1.35}
+  ${P} .r-idea small{font-size:7.5pt}
+  ${P} .rule{margin:10pt 0 2pt}
+  ${P} .r-sec{margin:${(13*M.secK).toFixed(1)}pt 0 3pt;padding-bottom:3pt;border-bottom:.75pt solid var(--line);break-inside:avoid;break-after:avoid}
+  ${P} .r-sec small{display:inline;font-size:${f-3.5}pt;letter-spacing:1.2pt;margin-right:7pt;vertical-align:2pt}
+  ${P} .r-sec h2{display:inline;font-size:${(f*1.27).toFixed(1)}pt;font-weight:700;border:0;padding:0;margin:0}
+  ${P} .r-sec p{font-size:${f-.5}pt;margin:1pt 0 0}
+  ${P} .r-sec.r-topico{margin-top:${(18*M.secK).toFixed(1)}pt;padding:5pt 0 4pt;border-top:2.5pt solid var(--gold);border-bottom:1.5pt solid var(--gold);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  ${P} .r-sec.r-topico small{font-size:${f-2}pt}
+  ${P} .r-sec.r-topico h2{font-size:${(f*1.55).toFixed(1)}pt;border:0}
+  ${P} .r-text{font-size:${f}pt;line-height:${M.lh+.25};margin:${M.gap}pt 0}
+  ${P} .r-text ul,${P} .r-text ol,${P} .r-note ul{margin:2pt 0;padding-left:16pt}
+  ${P} .r-text li{margin:0}
+  ${P} .r-text div:has(>br:only-child),${P} .r-note div:has(>br:only-child){height:.45em;overflow:hidden}
+  ${P} .r-verse{margin:6pt 0;padding:6pt 12pt}
+  ${P} .r-verse .ed{font-size:${f}pt;line-height:${M.lh+.25}}
+  ${P} .r-verse cite{font-size:${f-2.5}pt;margin-top:3pt}
+  ${P} .verse::before{font-size:40px;top:-2px;right:10px}
+  ${P} .r-note{margin:5pt 0;padding:5pt 9pt}
+  ${P} .r-note .ed{font-size:${f-1.5}pt;line-height:1.35}
+  ${P} .r-ck{margin:6pt 0}`;
+  if(fam)css+=`\n  ${P} .paper,${P} .paper .r-head h1,${P} .paper .r-sec h2,${P} .paper .r-text,${P} .paper .ed,${P} .paper .r-idea{font-family:${fam}}`;
+  ['serie','data','local','base'].forEach(k=>{ if(!c.meta[k])css+=`\n  ${P} .r-meta [data-m="${k}"]{display:none}`; });
+  if(!c.ideia)css+=`\n  ${P} .r-idea{display:none}`;
+  if(!c.sub)css+=`\n  ${P} .r-sec p{display:none}`;
+  if(c.verses==='ref')css+=`\n  ${P} .r-verse{padding:2pt 0 2pt 10pt;background:none;border:0;border-left:3pt solid var(--gold);border-radius:0}\n  ${P} .r-verse .ed,${P} .r-verse::before{display:none}\n  ${P} .r-verse cite{text-align:left;margin:0;font-size:${f-.5}pt}`;
+  if(c.color!=='cor')css+=`\n  ${P} .paper{filter:grayscale(1)}\n  ${P} .verse,${P} .note,${P} .r-idea{background:none!important;border-color:#999!important}\n  ${P} .paper .ed [style*="background"],${P} .paper mark{background:#e3e3e3!important}`;
+  if(c.color==='pb')css+=`\n  ${P} .paper,${P} .paper *{color:#000!important}\n  ${P} .r-head h1,${P} .r-sec,${P} .verse,${P} .note{border-color:#000!important}`;
+  return `@media print{\n  ${css}\n}`;
+}
+function applyExpPrint(){ let el=$('#expPrint'); if(!el){ el=document.createElement('style'); el.id='expPrint'; document.head.appendChild(el); } el.textContent=expPrintCSS(expCfg()); }
+
 function cleanState(st){
   st.docs=(Array.isArray(st.docs)?st.docs:[]).map(cleanDoc).filter(Boolean);
   st.view=Object.assign({notes:true,tasks:false,fs:1},st.view||{});
   st.view.notes=!!st.view.notes; st.view.tasks=!!st.view.tasks;
   st.view.fs=Math.min(1.8,Math.max(.8,+st.view.fs||1));
   st.favs=(Array.isArray(st.favs)?st.favs:[]).filter(f=>f&&typeof f==='object'&&okId(f.id)&&/^[A-Z0-9]{3}$/.test(f.book)).map(f=>({id:f.id,src:str(f.src).slice(0,20),book:f.book,ch:Math.max(1,+f.ch|0),vs:(Array.isArray(f.vs)?f.vs:[]).map(n=>+n|0).filter(n=>n>0).slice(0,200),ref:str(f.ref).slice(0,80),text:str(f.text).slice(0,4000),at:+f.at||0})).slice(0,500);
+  st.view.exp=cleanExp(st.view.exp);
   if(!FONTS[st.view.font])st.view.font='source';
   if(!THEMES[st.view.theme])st.view.theme='elegante';
   if(!THEMES[st.view.theme].pals[st.view.pal])st.view.pal=Object.keys(THEMES[st.view.theme].pals)[0];
@@ -1053,8 +1190,8 @@ function renderHead(){
   }else h.innerHTML=readHeadHTML(d);
 }
 function readHeadHTML(d){
-  const meta=[d.serie&&`<span><b>Série:</b> ${esc(d.serie)}</span>`,d.data&&`<span><b>Data:</b> ${fmtDate(d.data)}</span>`,
-    d.local&&`<span><b>Culto:</b> ${esc(d.local)}</span>`,d.base&&`<span><b>Texto-base:</b> ${esc(d.base)}</span>`].filter(Boolean).join('');
+  const meta=[d.serie&&`<span data-m="serie"><b>Série:</b> ${esc(d.serie)}</span>`,d.data&&`<span data-m="data"><b>Data:</b> ${fmtDate(d.data)}</span>`,
+    d.local&&`<span data-m="local"><b>Culto:</b> ${esc(d.local)}</span>`,d.base&&`<span data-m="base"><b>Texto-base:</b> ${esc(d.base)}</span>`].filter(Boolean).join('');
   return `<div class="r-head"><h1>${esc(d.title)||'Sem título'}</h1><div class="r-meta">${meta}</div>
     ${d.ideia?`<div class="r-idea"><small>Ideia central</small>${esc(d.ideia)}</div>`:''}</div>`;
 }
@@ -1495,8 +1632,9 @@ $('#fsPlus').onclick=()=>{state.view.fs=Math.min(1.8,+(state.view.fs+.1).toFixed
 /* Imprimir: usa sempre a versão limpa (modo púlpito) */
 function doPrint(){
   closeMenus();
-  const prev=mode, wasDark=darkOn; mode='read'; darkOn=false; render();
-  setTimeout(()=>{ window.print(); mode=prev; darkOn=wasDark; render(); },60);
+  const prev=mode, wasDark=darkOn, c=expCfg(), vn=state.view.notes, vt=state.view.tasks;
+  applyExpPrint(); state.view.notes=c.notes; state.view.tasks=c.tasks; mode='read'; darkOn=false; render();
+  setTimeout(()=>{ window.print(); state.view.notes=vn; state.view.tasks=vt; mode=prev; darkOn=wasDark; render(); },60);
 }
 $('#printBtn').onclick=doPrint;
 document.addEventListener('keydown',e=>{
@@ -1603,7 +1741,10 @@ function wPara(runs,o={}){
 }
 // Parágrafos vindos de HTML, com estilo base aplicado a todos os trechos
 function richParas(html,base={},o={}){
-  return htmlToParas(html).map(p=>{
+  // linhas em branco seguidas viram uma só, e baixinha (deixa o texto compacto)
+  const ps=htmlToParas(html).filter((p,i,a)=>p.runs.length||(i>0&&a[i-1].runs.length));
+  return ps.map(p=>{
+    if(!p.runs.length)return wPara([{t:'',sz:8}],{...o,after:0,before:0,line:200});
     const runs=p.runs.map(r=>({...base,...r,b:r.b||base.b,i:r.i||base.i}));
     if(p.bullet)return wPara([{...base,t:'•  '},...runs],{...o,ind:[(o.ind?.[0]||0)+360,o.ind?.[1]||0,220]});
     return wPara(runs.length?runs:[{t:''}],o);
@@ -1612,68 +1753,96 @@ function richParas(html,base={},o={}){
 const NOTE_FILL={yellow:'FFF5C4',blue:'E3EEFB',green:'E4F3E1',pink:'FBE5EA'};
 
 function buildDocx(){
-  const d=cur(), nums=numbering(), v=state.view, B=[];
-  const TV=themeVars(true), HX=c=>c.replace('#','').toUpperCase();
-  const GOLD=HX(TV['--gold']), GOLDD=HX(TV['--gold-deep']), MUTED=HX(TV['--muted']), SOFT=HX(TV['--gold-soft']), VSOFT=HX(TV['--verse2']), DF=(fontNow()&&fontNow().docx)||themeNow().t.docx;
-  // Cabeçalho
-  B.push(wPara([{t:d.title||'Sem título',sz:48}],{after:80,line:264}));
-  const meta=[['Série',d.serie],['Data',fmtDate(d.data)],['Culto',d.local],['Texto-base',d.base]].filter(x=>x[1]);
-  if(meta.length){const runs=[];meta.forEach(([k,val],i)=>{if(i)runs.push({t:'     '});runs.push({t:k+': ',b:true,color:GOLDD,sz:19,font:'Calibri'},{t:val,color:MUTED,sz:19,font:'Calibri'});});B.push(wPara(runs,{after:200}));}
-  if(d.ideia){
-    const box={shd:SOFT,ind:[140,140],bdr:`<w:top w:val="single" w:sz="4" w:space="6" w:color="${SOFT}"/><w:left w:val="single" w:sz="4" w:space="6" w:color="${SOFT}"/><w:bottom w:val="single" w:sz="4" w:space="6" w:color="${SOFT}"/><w:right w:val="single" w:sz="4" w:space="6" w:color="${SOFT}"/>`};
-    B.push(wPara([{t:'Ideia central',caps:true,b:true,sz:16,color:GOLDD,spacing:20,font:'Calibri'}],{...box,after:0,keepNext:true}));
-    B.push(wPara([{t:d.ideia,sz:26}],{...box,after:240}));
+  const d=cur(), nums=numbering(), c=expCfg(), M=expMetrics(c), B=[];
+  const TV=themeVars(true), HX=x=>x.replace('#','').toUpperCase();
+  const GOLD=HX(TV['--gold']), GOLDD=HX(TV['--gold-deep']), MUTED=HX(TV['--muted']), SOFT=HX(TV['--gold-soft']), VSOFT=HX(TV['--verse2']);
+  const DF=c.font==='serif'?'Georgia':c.font==='sans'?'Calibri':((fontNow()&&fontNow().docx)||themeNow().t.docx);
+  const fs=c.fs, hp=n=>Math.max(12,Math.round(n*2));            // pt -> meio-ponto (unidade do Word)
+  const LINE=Math.round(240*M.lh), GAP=M.gap*20;                  // espaçamento entre linhas e após parágrafo
+  // Cabeçalho: título destacado, com faixa dourada embaixo
+  B.push(wPara([{t:d.title||'Sem título',sz:hp(M.title),b:true}],{after:100,line:252,keepNext:true,bdr:`<w:bottom w:val="single" w:sz="18" w:space="6" w:color="${GOLD}"/>`}));
+  const meta=[['serie','Série',d.serie],['data','Data',fmtDate(d.data)],['local','Culto',d.local],['base','Texto-base',d.base]].filter(x=>x[2]&&c.meta[x[0]]);
+  if(meta.length){const runs=[];meta.forEach(([,k,val],i)=>{if(i)runs.push({t:'     '});runs.push({t:k+': ',b:true,color:GOLDD,sz:hp(fs-2),font:'Calibri'},{t:val,color:MUTED,sz:hp(fs-2),font:'Calibri'});});B.push(wPara(runs,{after:140}));}
+  else B.push(wPara([{t:'',sz:8}],{after:100,line:120}));
+  if(d.ideia&&c.ideia){
+    const box={shd:SOFT,ind:[140,140],bdr:['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="6" w:color="${SOFT}"/>`).join('')};
+    B.push(wPara([{t:'Ideia central',caps:true,b:true,sz:hp(fs-3.5),color:GOLDD,spacing:20,font:'Calibri'}],{...box,after:0,keepNext:true}));
+    B.push(wPara([{t:d.ideia,sz:hp(fs+0.5)}],{...box,after:160,line:264}));
   }
-  B.push(wPara([{t:''}],{bdr:`<w:bottom w:val="single" w:sz="6" w:space="1" w:color="${GOLD}"/>`,after:120}));
   // Blocos
   d.blocks.forEach(b=>{
     if(b.type==='section'){
+      // Rótulo e título na mesma linha: "PONTO 1.1   Título"
       const TOP=b.kind==='topico';
-      B.push(wPara([{t:sectionLabel(b,nums[b.id]),caps:true,b:true,sz:TOP?20:17,color:GOLDD,spacing:30,font:'Calibri'}],{before:TOP?480:360,after:40,keepNext:true,...(TOP?{bdr:`<w:top w:val="single" w:sz="18" w:space="8" w:color="${GOLD}"/>`}:{})}));
-      if(b.title)B.push(wPara([{t:b.title,sz:TOP?40:34}],{after:80,keepNext:true,bdr:`<w:bottom w:val="single" w:sz="${TOP?8:4}" w:space="4" w:color="${TOP?GOLD:'E4DAC7'}"/>`}));
-      if(b.sub)B.push(wPara([{t:b.sub,i:true,color:MUTED,sz:24}],{after:120,keepNext:true}));
+      const runs=[{t:sectionLabel(b,nums[b.id]),caps:true,b:true,sz:hp(TOP?fs-2:fs-3.5),color:GOLDD,spacing:20,font:'Calibri'}];
+      if(b.title)runs.push({t:'   '},{t:b.title,b:true,sz:hp(TOP?fs*1.55:fs*1.27)});
+      const bdr=TOP?`<w:top w:val="single" w:sz="18" w:space="4" w:color="${GOLD}"/><w:bottom w:val="single" w:sz="8" w:space="3" w:color="${GOLD}"/>`:`<w:bottom w:val="single" w:sz="4" w:space="3" w:color="E4DAC7"/>`;
+      const sub=b.sub&&c.sub;
+      B.push(wPara(runs,{before:Math.round((TOP?320:220)*M.secK),after:sub?20:Math.max(60,GAP),keepNext:true,keepLines:true,line:252,bdr}));
+      if(sub)B.push(wPara([{t:b.sub,i:true,color:MUTED,sz:hp(fs-0.5)}],{after:Math.max(60,GAP),keepNext:true,line:252}));
     }
-    if(b.type==='text'&&strip(b.html).trim())B.push(richParas(b.html,{sz:24},{after:120,line:336}));
+    if(b.type==='text'&&strip(b.html).trim())B.push(richParas(b.html,{sz:hp(fs)},{after:GAP,line:LINE}));
     if(b.type==='verse'&&(strip(b.html).trim()||b.ref)){
-      const box={shd:VSOFT,ind:[220,220],keepLines:true,keepNext:true,
-        bdr:`<w:top w:val="single" w:sz="4" w:space="8" w:color="${VSOFT}"/><w:left w:val="single" w:sz="36" w:space="10" w:color="${GOLD}"/><w:bottom w:val="single" w:sz="4" w:space="8" w:color="${VSOFT}"/><w:right w:val="single" w:sz="4" w:space="8" w:color="${VSOFT}"/>`};
-      if(strip(b.html).trim())B.push(richParas(b.html,{i:true,sz:26},{...box,after:0,line:324}));
       const cite=`${b.ref||''}${b.ver&&b.ver!=='Outra'?` (${b.ver})`:''}`;
-      B.push(wPara([{t:cite,b:true,color:GOLDD,sz:20,font:'Calibri'}],{...box,keepNext:false,jc:'right',before:80,after:240}));
+      if(c.verses==='ref'){ // só a referência, numa linha
+        B.push(wPara([{t:'❝  ',color:GOLD,sz:hp(fs),b:true},{t:cite||'Versículo',b:true,color:GOLDD,sz:hp(fs-0.5),font:'Calibri'}],{after:Math.max(60,GAP),line:LINE,ind:[120,0],bdr:`<w:left w:val="single" w:sz="24" w:space="6" w:color="${GOLD}"/>`}));
+        return;
+      }
+      const box={shd:VSOFT,ind:[220,220],keepLines:true,keepNext:true,
+        bdr:`<w:top w:val="single" w:sz="4" w:space="4" w:color="${VSOFT}"/><w:left w:val="single" w:sz="36" w:space="8" w:color="${GOLD}"/><w:bottom w:val="single" w:sz="4" w:space="4" w:color="${VSOFT}"/><w:right w:val="single" w:sz="4" w:space="6" w:color="${VSOFT}"/>`};
+      if(strip(b.html).trim())B.push(richParas(b.html,{i:true,sz:hp(fs)},{...box,after:0,line:LINE}));
+      B.push(wPara([{t:cite,b:true,color:GOLDD,sz:hp(fs-2.5),font:'Calibri'}],{...box,keepNext:false,jc:'right',before:20,after:Math.max(100,GAP*2)}));
     }
-    if(b.type==='note'&&v.notes&&strip(b.html).trim()){
+    if(b.type==='note'&&c.notes&&strip(b.html).trim()){
       const f=NOTE_FILL[b.color]||NOTE_FILL.yellow;
-      const box={shd:f,ind:[140,140],keepLines:true,bdr:['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="6" w:color="${f}"/>`).join('')};
-      B.push(wPara([{t:'✎ Anotação',caps:true,b:true,sz:15,color:MUTED,spacing:20,font:'Calibri'}],{...box,after:0,keepNext:true}));
-      B.push(richParas(b.html,{sz:21,font:'Calibri'},{...box,after:0}));
-      B.push(wPara([{t:''}],{after:120,line:120}));
+      const box={shd:f,ind:[140,140],keepLines:true,bdr:['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="4" w:color="${f}"/>`).join('')};
+      B.push(wPara([{t:'✎ Anotação',caps:true,b:true,sz:hp(fs-4),color:MUTED,spacing:20,font:'Calibri'}],{...box,after:0,keepNext:true,line:240}));
+      B.push(richParas(b.html,{sz:hp(fs-1.5),font:'Calibri'},{...box,after:0,line:Math.min(LINE,264)}));
+      B.push(wPara([{t:'',sz:8}],{after:Math.max(80,GAP*2),line:120}));
     }
-    if(b.type==='checklist'&&v.tasks){
+    if(b.type==='checklist'&&c.tasks){
       const items=b.items.filter(i=>i.t.trim()); if(!items.length)return;
-      B.push(wPara([{t:b.title||'Pendências',b:true,sz:22,font:'Calibri'}],{before:200,after:60,keepNext:true}));
-      items.forEach(it=>B.push(wPara([{t:it.d?'☑ ':'☐ ',font:'Segoe UI Symbol',sz:22,color:it.d?'4F7B51':MUTED},
-        {t:it.t,sz:22,font:'Calibri',strike:it.d,color:it.d?'A59A8A':undefined}],{after:40,ind:[200,0]})));
+      B.push(wPara([{t:b.title||'Pendências',b:true,sz:hp(fs),font:'Calibri'}],{before:160,after:40,keepNext:true}));
+      items.forEach(it=>B.push(wPara([{t:it.d?'☑ ':'☐ ',font:'Segoe UI Symbol',sz:hp(fs),color:it.d?'4F7B51':MUTED},
+        {t:it.t,sz:hp(fs),font:'Calibri',strike:it.d,color:it.d?'A59A8A':undefined}],{after:30,ind:[200,0]})));
     }
   });
 
   const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-  const documentXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document ${NS}><w:body>${B.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1247" w:bottom="1134" w:left="1247" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const MG=Math.round(M.margin*56.7);                              // mm -> twips
+  const foot=c.pageNum?'<w:footerReference w:type="default" r:id="rId2"/>':'';
+  let documentXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document ${NS}><w:body>${B.join('')}<w:sectPr>${foot}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${MG}" w:right="${MG}" w:bottom="${MG}" w:left="${MG}" w:header="567" w:footer="${Math.round(MG/2)}" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  documentXml=docxColors(documentXml,c.color);
+  const footerXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:ftr ${NS}><w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:color w:val="8A8174"/><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:color w:val="8A8174"/><w:sz w:val="16"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
   const stylesXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${DF}" w:hAnsi="${DF}" w:cs="${DF}" w:eastAsia="${DF}"/><w:color w:val="2A251F"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="312" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${DF}" w:hAnsi="${DF}" w:cs="${DF}" w:eastAsia="${DF}"/><w:color w:val="2A251F"/><w:sz w:val="${hp(fs)}"/><w:szCs w:val="${hp(fs)}"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="${GAP}" w:line="${LINE}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
   const files=[
     {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`},
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`},
     {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`},
     {name:'docProps/core.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(d.title||'Esboço')}</dc:title><dc:subject>${xesc(d.serie)}</dc:subject><dc:language>pt-BR</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`},
     {name:'word/_rels/document.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`},
     {name:'word/document.xml',data:documentXml},
     {name:'word/styles.xml',data:stylesXml},
+    {name:'word/footer1.xml',data:footerXml},
   ];
   return makeZip(files);
+}
+// Cores do Word: colorido, tons de cinza (sem fundos) ou preto e branco
+function docxColors(xml,mode){
+  if(mode!=='cinza'&&mode!=='pb')return xml;
+  const gray=h=>{ const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16); let y=Math.round(.299*r+.587*g+.114*b);
+    if(mode==='pb')y=y>200?255:0; else y=Math.min(y,110); const x=y.toString(16).padStart(2,'0').toUpperCase(); return x+x+x; };
+  return xml
+    .replace(/<w:pPr>([\s\S]*?)<\/w:pPr>/g,(m,inner)=>'<w:pPr>'+inner.replace(/<w:shd [^>]*\/>/g,'')+'</w:pPr>')          // tira os fundos dos blocos
+    .replace(/<w:shd w:val="clear" w:color="auto" w:fill="[0-9A-F]{6}"\/>/g,'<w:shd w:val="clear" w:color="auto" w:fill="E3E3E3"/>') // o que sobra é destaque no texto: vira cinza claro
+    .replace(/<w:color w:val="([0-9A-F]{6})"\/>/g,(m,h)=>`<w:color w:val="${mode==='pb'?'000000':gray(h)}"/>`)                   // cor do texto
+    .replace(/(<w:(?:top|left|bottom|right) [^>]*w:color=")([0-9A-F]{6})"/g,(m,a,h)=>a+(mode==='pb'?'000000':'9A9A9A')+'"');   // bordas
 }
 // Gerador de ZIP simples (sem compressão), suficiente para o formato .docx
 const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
@@ -1772,6 +1941,37 @@ $('#docxBtn').onclick=()=>{ closeMenus();
   try{ download(`${docFileName(cur())}.docx`,buildDocx(),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); setStatus('Word gerado ✓'); }
   catch(err){ console.error(err); alert('Não consegui gerar o arquivo Word: '+err.message); }
 };
+
+/* ---- Janela "Configurar exportação" ---- */
+const EXP_LBL={sp:{compacto:'Compacto',normal:'Normal',amplo:'Amplo'},title:{medio:'Médio',grande:'Grande',enorme:'Bem grande'},
+  margin:{estreita:'Estreita',normal:'Normal',larga:'Larga'},font:{tema:'A do tema',serif:'Serifada',sans:'Sem serifa'},
+  color:{cor:'Colorido',cinza:'Cinza',pb:'Preto e branco'},verses:{full:'Texto completo',ref:'Só a referência'}};
+function expRender(){
+  const c=expCfg();
+  $('#expPresets').innerHTML=Object.entries(EXP_PRESETS).map(([k,p])=>`<button data-preset="${k}" class="${c.preset===k?'on':''}"><b>${p.nome}</b><small>${p.desc}</small></button>`).join('');
+  $$('#expModal .exp-seg').forEach(el=>{ const k=el.dataset.x; el.innerHTML=EXP_OPTS[k].map(v=>`<button type="button" data-v="${v}" class="${c[k]===v?'on':''}">${EXP_LBL[k][v]}</button>`).join(''); });
+  const fs=$('#expModal select[data-x="fs"]'); fs.innerHTML=EXP_OPTS.fs.map(v=>`<option value="${v}" ${c.fs===v?'selected':''}>${v} pt</option>`).join('');
+  const fo=$('#expModal select[data-x="font"]'); fo.innerHTML=EXP_OPTS.font.map(v=>`<option value="${v}" ${c.font===v?'selected':''}>${EXP_LBL.font[v]}</option>`).join('');
+  $('#expCustom').hidden=c.preset!=='personalizado';
+  $$('#expModal input[data-x]').forEach(i=>i.checked=!!c[i.dataset.x]);
+  $$('#expModal input[data-xm]').forEach(i=>i.checked=!!c.meta[i.dataset.xm]);
+}
+function expSet(fn){ const c=expCfg(); fn(c); c.preset=expWhichPreset(c); state.view.exp=c; save(false); applyExpPrint(); expRender(); }
+$('#expCfgBtn').onclick=()=>{ closeMenus(); expRender(); $('#expModal').hidden=false; };
+const expClose=()=>{ $('#expModal').hidden=true; };
+$('#expClose').onclick=expClose; $('#expOk').onclick=expClose;
+$('#expModal').addEventListener('click',e=>{ if(e.target.id==='expModal')expClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#expModal').hidden)expClose(); });
+$('#expPresets').addEventListener('click',e=>{ const b=e.target.closest('[data-preset]'); if(b){ state.view.exp=expPresetCfg(b.dataset.preset); save(false); applyExpPrint(); expRender(); } });
+$('#expModal').addEventListener('click',e=>{ const b=e.target.closest('.exp-seg button'); if(b){ const k=b.parentElement.dataset.x; expSet(c=>c[k]=b.dataset.v); } });
+$('#expModal').addEventListener('change',e=>{ const t=e.target;
+  if(t.matches('select[data-x]'))expSet(c=>c[t.dataset.x]=t.dataset.x==='fs'?+t.value:t.value);
+  else if(t.matches('input[data-x]'))expSet(c=>c[t.dataset.x]=t.checked);
+  else if(t.matches('input[data-xm]'))expSet(c=>c.meta[t.dataset.xm]=t.checked); });
+$('#expReset').onclick=()=>{ state.view.exp=expPresetCfg('compacto'); save(false); applyExpPrint(); expRender(); };
+$('#expDocx').onclick=()=>$('#docxBtn').click();
+$('#expPdf').onclick=()=>{ expClose(); doPrint(); };
+applyExpPrint();
 
 /* ================= Salvar automaticamente em um arquivo (Google Drive etc.) ================= */
 const FS_OK='showSaveFilePicker' in window && 'indexedDB' in window;
@@ -2505,7 +2705,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.22';
+const APP_VERSION='1.23';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
