@@ -1509,6 +1509,11 @@ function download(name,content,type){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
+// Nome dos arquivos exportados: "aaaa.mm.dd - Título da mensagem" (data do cabeçalho)
+const docFileName=d=>{ const t=String(d.title||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'').slice(0,120)||'Esboço';
+  return (/^\d{4}-\d{2}-\d{2}$/.test(d.data||'')?d.data.replace(/-/g,'.')+' - ':'')+t; };
+window.addEventListener('beforeprint',()=>{ if(!document.body.classList.contains('page-open')&&!ST.on){ document.body.dataset.title=document.title; document.title=docFileName(cur()); } });
+window.addEventListener('afterprint',()=>{ if(document.body.dataset.title){ document.title=document.body.dataset.title; delete document.body.dataset.title; } });
 const slug=s=>(s||'esboco').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
 $('#exportAll').onclick=()=>{download(`esbocos-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(state,null,2),'application/json');closeMenus();};
 $('#exportTxt').onclick=()=>{
@@ -1523,7 +1528,7 @@ $('#exportTxt').onclick=()=>{
     if(b.type==='note'&&strip(b.html).trim())L.push('',`[Anotação] ${strip(b.html).trim()}`);
     if(b.type==='checklist'){const it=b.items.filter(i=>i.t.trim()); if(it.length){L.push('',`${b.title}:`); it.forEach(i=>L.push(`${i.d?'[x]':'[ ]'} ${i.t}`));}}
   });
-  download(`${slug(d.title)}.txt`,L.join('\n'),'text/plain;charset=utf-8'); closeMenus();
+  download(`${docFileName(d)}.txt`,L.join('\n'),'text/plain;charset=utf-8'); closeMenus();
 };
 $('#importBtn').onclick=()=>{$('#importFile').click();closeMenus();};
 $('#importFile').onchange=e=>{
@@ -1760,11 +1765,11 @@ function buildMobileHTML(){
 <article class="paper" id="paper">${body}</article><div id="toast" role="status"></div><script>${js}<\/script></body></html>`;
 }
 $('#mobileBtn').onclick=()=>{
-  download(`${slug(cur().title)}-celular.html`,buildMobileHTML(),'text/html;charset=utf-8');
+  download(`${docFileName(cur())} (celular).html`,buildMobileHTML(),'text/html;charset=utf-8');
   closeMenus(); setStatus('Versão para celular gerada ✓');
 };
 $('#docxBtn').onclick=()=>{ closeMenus();
-  try{ download(`${slug(cur().title)}.docx`,buildDocx(),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); setStatus('Word gerado ✓'); }
+  try{ download(`${docFileName(cur())}.docx`,buildDocx(),'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); setStatus('Word gerado ✓'); }
   catch(err){ console.error(err); alert('Não consegui gerar o arquivo Word: '+err.message); }
 };
 
@@ -2004,7 +2009,7 @@ async function gReadFile(id){
 }
 async function gWrite(){
   if(G.state!=='ok'||!G.fileId)return;
-  if(G.writing){G.pending=true;return;}
+  G.t0=0; if(G.writing){G.pending=true;return;}
   G.writing=true;
   try{
     await gApi(`${UAPI}/files/${G.fileId}?uploadType=media&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:JSON.stringify(state)});
@@ -2021,7 +2026,9 @@ async function gWrite(){
 function scheduleDriveSave(){
   if(G.state==='expired'){G.dirty=true;return;}
   if(G.state!=='ok'||!G.fileId)return;
-  clearTimeout(G.t); G.t=setTimeout(gWrite,1500);
+  // espera 5 s sem mexer; se continuar digitando, salva no máximo a cada 15 s (economiza internet)
+  const now=Date.now(); if(!G.t0)G.t0=now;
+  clearTimeout(G.t); G.t=setTimeout(()=>{ G.t=null; G.t0=0; gWrite(); },Math.max(0,Math.min(5000,G.t0+15000-now)));
 }
 async function gSync(){
   if(G.state!=='ok'||!G.fileId)return;
@@ -2498,7 +2505,7 @@ $('#bbAddDoc').onclick=bbAddToDoc; $('#bbAddTask').onclick=bbAddTask; $('#bbFav'
 $('#head').addEventListener('click',e=>{ if(e.target.closest('[data-bb-base]'))bibleOpen(cur().base); });
 
 /* ================= Páginas dentro do app (Início, Como usar, ...) ================= */
-const APP_VERSION='1.21';
+const APP_VERSION='1.22';
 const PAGES={inicio:'inicio.html',ajuda:'ajuda.html',privacidade:'privacidade.html',novidades:'novidades.html'};
 function route(force){
   const [p,anchor]=(typeof force==='string'?force:decodeURIComponent(location.hash.slice(1))).split('/');
