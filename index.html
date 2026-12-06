@@ -505,7 +505,8 @@ body[data-theme=corporativo] .rule{background:var(--gold);opacity:1;height:2px}
 /* Fundo escuro */
 body.dark .note{color:#2a251f}
 body.dark .note .ed:empty::before{color:#8a8070}
-body.dark .ed [style*="background-color"],body.dark .ed mark{color:#2a251f}
+/* Texto com marca-texto: letra escura sobre o fundo claro (editor, Púlpito e versículos) */
+body.dark :is(.ed,.r-text) :is([style*="background-color"]:not([style*="background-color: initial"]):not([style*="background-color: transparent"]):not([style*="background-color: inherit"]),mark),body.dark :is(.ed,.r-text) :is([style*="background-color"]:not([style*="background-color: initial"]):not([style*="background-color: transparent"]):not([style*="background-color: inherit"]),mark) :is([style*="color: rgb(0, 0, 0)"],font[color="#000000"]){color:#2a251f!important}
 body.dark .paper{box-shadow:none}
 body.dark .ed [style*="color: rgb(0, 0, 0)"],body.dark .ed font[color="#000000"],body.dark .fmtbar [data-cmd=black] span{color:var(--ink)!important}
 body.dark .modal{background:rgba(0,0,0,.6)}
@@ -1969,6 +1970,7 @@ function buildMobileHTML(){
     body.dark .verse{background:#2e2819;border-color:#4a3d22}
     body.dark .note{filter:brightness(.82) saturate(.9);color:#2a251f}
     body.dark .ck{background:#2a2622}
+    body.dark :is(.ed,.r-text) :is([style*="background-color"]:not([style*="background-color: initial"]):not([style*="background-color: transparent"]):not([style*="background-color: inherit"]),mark),body.dark :is(.ed,.r-text) :is([style*="background-color"]:not([style*="background-color: initial"]):not([style*="background-color: transparent"]):not([style*="background-color: inherit"]),mark) :is([style*="color: rgb(0, 0, 0)"],font[color="#000000"]){color:#2a251f!important}
     .r-ck li{padding:6px 0}
     .m-bar button.on{background:var(--gold);border-color:var(--gold);color:#fff}
     #toast{position:fixed;left:50%;bottom:24px;z-index:20;transform:translate(-50%,16px);opacity:0;transition:.25s;pointer-events:none;
